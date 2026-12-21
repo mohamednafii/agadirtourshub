@@ -1,3 +1,6 @@
+> **No longer used.** The API now lives in the Next.js application (`app/api/`, `lib/server/`).
+> This Python version is kept for reference and can be deleted.
+
 # AgadirToursHub API (FastAPI)
 
 The admin backend: excursions, activities, photos, transfer prices,

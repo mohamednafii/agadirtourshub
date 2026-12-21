@@ -1,7 +1,6 @@
 /**
- * Browser → FastAPI calls. They go to the site's own /api/... URLs, which
- * next.config.ts forwards to the API (API_URL), so cookies stay first-party
- * and no CORS setup is needed.
+ * Browser calls to the site's own API (app/api/...). Same origin, so the
+ * admin cookie stays first-party and no CORS setup is needed.
  */
 
 export class ApiError extends Error {
@@ -13,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Turns FastAPI error bodies ({detail: "..."} or a validation list) into one readable sentence. */
+/** Turns API error bodies ({detail: "..."} or a validation list) into one readable sentence. */
 export function errorMessage(body: unknown, status: number): string {
   const detail = (body as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string") return detail;

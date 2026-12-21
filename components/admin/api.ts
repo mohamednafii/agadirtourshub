@@ -21,7 +21,7 @@ export function adminUpload<T>(path: string, form: FormData): Promise<T> {
 
 export { ApiError };
 
-// --- Shapes returned by the API (backend/app/schemas.py) ---------------------
+// --- Shapes returned by the API (lib/server/) ---------------------
 
 export type BookingStatus = "pending" | "confirmed" | "rejected" | "cancelled" | "completed";
 export type ServiceType = "excursion" | "activity" | "transfer";

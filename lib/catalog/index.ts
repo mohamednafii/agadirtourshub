@@ -1,10 +1,9 @@
 /**
  * The catalogue: excursions, activities and transfer routes.
  *
- * Source of truth is the admin database, served by the FastAPI backend
- * (GET /api/public/catalog). `staticCatalog` — the content that shipped in
- * /data — is only used when API_URL is not set (local dev without the API)
- * or the API cannot be reached, so the site never goes blank.
+ * Source of truth is the MySQL database edited from /admin. `staticCatalog`
+ * (the content that shipped in /data) is only used when no database is
+ * configured or it cannot be reached, so the site never goes blank.
  *
  * Server code reads it with getCatalog() (lib/catalog/server.ts); client
  * components with useCatalog() (components/catalog/CatalogProvider.tsx).

@@ -1,9 +1,10 @@
-# AgadirToursHub — homepage
+# AgadirToursHub
 
-Front end for the AgadirToursHub booking platform: airport transfers, excursions
-and activities in Agadir and southern Morocco. This repository currently holds the
-**homepage only**. There is no backend, database, authentication or payment in this
-repo, and the booking search is wired to a handler ready for a future API.
+Website of AgadirToursHub: airport transfers, excursions and activities in Agadir
+and southern Morocco. One Next.js application holds the public site, the admin
+dashboard (`/admin`) and the API (`/api/...`), connected to a MySQL database.
+
+Deployment on Hostinger: [docs/DEPLOIEMENT-HOSTINGER.md](docs/DEPLOIEMENT-HOSTINGER.md).
 
 **Stack:** Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript ·
 Tailwind CSS v4 · lucide-react · `next/image` · `next/font` (Plus Jakarta Sans + Inter).
@@ -22,6 +23,7 @@ npm run dev                  # http://localhost:3000
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run create-admin -- you@example.com [--sql]` | Create the admin account or reset its password |
 | `npm run images` | Rebuild logo lockups, icons, OG image and optimised photos from `assets-src/` |
 
 Before going live, work through [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md).
@@ -41,6 +43,8 @@ components/
 config/              site.ts (contacts, social, feature flags, analytics), i18n.ts, currency.ts
 data/                demo catalogue: locations, transfers, experiences, destinations, vehicles, FAQ, reviews, navigation
 types/               catalog.ts (Transfer, Experience, Destination, Vehicle, Pricing…), booking.ts (search requests/results)
+lib/server/          database, admin login, bookings, photos, emails (server only)
+app/api/             API routes (thin: they call lib/server/)
 lib/booking/         form state, validation, request builders, search client
 lib/                 formatting, dates, analytics, WhatsApp link builder, routes, structured data
 hooks/               currency/favourites stores, dismiss, scroll lock, today
