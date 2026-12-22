@@ -273,7 +273,7 @@ function Editor({ id, newType }: { id: string | null; newType: "excursion" | "ac
   };
 
   const isExcursion = form.type === "excursion";
-  const publicHref = experience && experience.status === "published" && isExcursion && experience.has_page ? `/excursions/${experience.slug}` : null;
+  const publicHref = experience && experience.status === "published" ? `/${isExcursion ? "excursions" : "activities"}/${experience.slug}` : null;
 
   return (
     <div className="pb-24">
@@ -381,11 +381,11 @@ function Editor({ id, newType }: { id: string | null; newType: "excursion" | "ac
             </div>
           </Card>
 
-          <Card title="Page de l’excursion">
+          <Card title={isExcursion ? "Page de l’excursion" : "Page de l’activité"}>
             <div className="space-y-6 p-5">
               <Checkbox
-                label="Cette offre a sa propre page sur le site"
-                hint={isExcursion ? `Adresse : /excursions/${form.slug || "…"}` : "Les activités n’ont pas encore de page : elles s’affichent en carte sur l’accueil."}
+                label="Écrire moi-même le contenu de la page"
+                hint={`Adresse : /${isExcursion ? "excursions" : "activities"}/${form.slug || "…"}. Décoché, la page affiche un texte de base.`}
                 checked={form.has_page}
                 onChange={(v) => set("has_page", v)}
               />

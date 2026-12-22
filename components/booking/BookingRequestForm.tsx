@@ -1,12 +1,14 @@
 "use client";
 
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { track } from "@/lib/analytics";
-import { apiFetch, ApiError } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
+import { visitorError } from "@/lib/i18n/errors";
 
-/** What the search already knows; the form adds the traveller's details. */
+/** What the trip page already knows; the form adds the traveller's details. */
 export interface BookingRequestDraft {
   service_type: "excursion" | "activity" | "transfer";
   experience_code?: string;
@@ -25,33 +27,46 @@ export interface BookingRequestDraft {
 }
 
 const input =
-  "h-11 w-full rounded-md border border-line-strong bg-white px-3 text-[15px] text-ink placeholder:text-ink-subtle focus:border-ocean-600 focus:outline-none focus:ring-2 focus:ring-ocean-600/25";
+  "h-12 w-full border-b border-line-strong bg-white text-lg text-ink placeholder:text-ink-subtle focus:border-ink focus:shadow-[inset_0_-1px_0_var(--color-ink)] focus:outline-none rtl:text-right";
 
 function Field({ label, optional, children, className }: { label: string; optional?: boolean; children: ReactNode; className?: string }) {
+  const { t } = useI18n();
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1 block text-[13px] font-semibold text-ink">
+      <span className="block text-[15px] text-ink-muted">
         {label}
-        {optional && <span className="ml-1 font-normal text-ink-muted">(optional)</span>}
+        {optional && ` ${t.form.optional}`}
       </span>
       {children}
     </label>
   );
 }
 
+interface BookingRequestFormProps {
+  service: BookingRequestDraft["service_type"];
+  /** null while the date is missing: sending then calls `onMissing`. */
+  draft: BookingRequestDraft | null;
+  onMissing: () => void;
+  onDone?: () => void;
+}
+
 /**
  * Sends a booking request to the admin (POST /api/public/bookings). Nothing
  * is charged: the team confirms availability and the final price.
  */
-export function BookingRequestForm({ draft, onDone }: { draft: BookingRequestDraft; onDone?: (reference: string) => void }) {
-  const id = useId();
+export function BookingRequestForm({ service, draft, onMissing, onDone }: BookingRequestFormProps) {
+  const { t, fill, locale } = useI18n();
   const [state, setState] = useState<{ status: "idle" | "sending" | "error"; message?: string } | { status: "sent"; reference: string; email: string }>({
     status: "idle",
   });
-  const isTransfer = draft.service_type === "transfer";
+  const isTransfer = service === "transfer";
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!draft) {
+      onMissing();
+      return;
+    }
     const f = new FormData(e.currentTarget);
     const text = (k: string) => String(f.get(k) ?? "").trim() || undefined;
     setState({ status: "sending" });
@@ -67,76 +82,73 @@ export function BookingRequestForm({ draft, onDone }: { draft: BookingRequestDra
           flight_number: isTransfer ? text("flight") : undefined,
           pickup_location: isTransfer ? draft.pickup_location : text("hotel"),
           website: text("website"),
+          locale,
         },
       });
-      track({ name: "generate_lead", params: { service: draft.service_type } });
+      track({ name: "generate_lead", params: { service } });
       setState({ status: "sent", reference: res.reference, email: text("email") ?? "" });
-      onDone?.(res.reference);
+      onDone?.();
     } catch (err) {
-      setState({ status: "error", message: err instanceof ApiError ? err.message : "Something went wrong. Please try again." });
+      setState({ status: "error", message: visitorError(err, t.errors) });
     }
   };
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="mt-5 rounded-lg border border-success/30 bg-success/5 p-4">
-        <p className="flex items-center gap-2 font-semibold text-ink">
-          <CheckCircle2 className="size-5 text-success" aria-hidden />
-          Request sent — reference {state.reference}
-        </p>
-        <p className="mt-1.5 text-sm leading-6 text-ink-muted">
-          Our team will confirm availability and the final price shortly{state.email ? ` at ${state.email}` : ""}. Nothing is booked or
-          charged yet.
+      <div role="status" className="self-start border-t border-ink pt-8">
+        <p className="text-[15px] text-ink-muted">{t.form.reference}</p>
+        <p className="type-title mt-2" dir="ltr">{state.reference}</p>
+        <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed">
+          {fill(t.form.sentText, { email: state.email })}
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 space-y-3" aria-labelledby={`${id}-title`} noValidate={false}>
-      <h3 id={`${id}-title`} className="text-[15px] font-bold text-ink">
-        Request this booking
-      </h3>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Full name" className="sm:col-span-2">
+    <form onSubmit={submit} className="space-y-8 lg:pt-4">
+      <div className="grid gap-8 sm:grid-cols-2">
+        <Field label={t.form.name}>
           <input name="name" required minLength={2} maxLength={120} autoComplete="name" className={input} />
         </Field>
-        <Field label="Email">
-          <input name="email" type="email" required maxLength={190} autoComplete="email" className={input} />
+        <Field label={t.form.email}>
+          <input name="email" type="email" dir="ltr" required maxLength={190} autoComplete="email" className={input} />
         </Field>
-        <Field label="Phone / WhatsApp">
-          <input name="phone" type="tel" required minLength={6} maxLength={40} autoComplete="tel" placeholder="+212 6…" className={input} />
+        <Field label={t.form.phone}>
+          <input name="phone" type="tel" dir="ltr" required minLength={6} maxLength={40} autoComplete="tel" placeholder="+212 6…" className={input} />
         </Field>
-        {isTransfer ? (
-          <Field label="Flight number" optional className="sm:col-span-2">
-            <input name="flight" maxLength={20} placeholder="e.g. FR1234" className={input} />
-          </Field>
-        ) : (
-          <Field label="Hotel or pickup address" optional className="sm:col-span-2">
+        {!isTransfer ? (
+          <Field label={t.form.hotel} optional>
             <input name="hotel" maxLength={200} className={input} />
           </Field>
+        ) : (
+          <Field label={t.form.flight} optional>
+            <input name="flight" dir="ltr" maxLength={20} placeholder="FR1234" className={input} />
+          </Field>
         )}
-        <Field label="Message" optional className="sm:col-span-2">
-          <textarea name="message" rows={2} maxLength={3000} className={cn(input, "h-auto py-2")} />
-        </Field>
       </div>
+      <Field label={isTransfer ? t.form.messageTransfer : t.form.message} optional>
+        <textarea name="message" rows={3} maxLength={3000} className={cn(input, "h-auto py-2")} />
+      </Field>
       {/* Honeypot: hidden from people, filled by bots. */}
-      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute left-[-9999px] h-0 w-0 opacity-0" />
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="sr-only" />
 
       {state.status === "error" && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-[15px] text-danger">
           {state.message}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={state.status === "sending"}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-sun-500 px-5 text-[15px] font-semibold text-ocean-950 hover:bg-sun-400 disabled:opacity-70"
-      >
-        {state.status === "sending" && <Loader2 className="size-5 animate-spin" aria-hidden />}
-        Send booking request
-      </button>
-      <p className="text-xs leading-5 text-ink-muted">Free request · No payment now · We reply by email or WhatsApp.</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button
+          type="submit"
+          disabled={state.status === "sending"}
+          className="inline-flex h-16 items-center justify-center gap-2 bg-brand px-10 text-[17px] font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-70 max-sm:w-full"
+        >
+          {state.status === "sending" && <Loader2 className="size-5 animate-spin" aria-hidden />}
+          {t.form.sendRequest}
+        </button>
+        <p className="text-[15px] text-ink-muted">{t.form.noPayment}</p>
+      </div>
     </form>
   );
 }

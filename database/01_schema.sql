@@ -24,7 +24,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------------
 -- The site owner's login. Only one admin; there is no public sign-up.
 -- The row is created by the backend's "create admin" script, which
--- stores an Argon2 hash — never a plain password.
+-- stores a scrypt hash — never a plain password.
 -- ---------------------------------------------------------------------
 CREATE TABLE admin_users (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,

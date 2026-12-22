@@ -15,9 +15,9 @@ export const regions: Region[] = [
 
 export const locations: Location[] = [
   // Agadir & airport
-  { id: "aga-airport", name: "Agadir Al Massira Airport", detail: "AGA", iata: "AGA", regionId: "agadir", kind: "airport", coordinates: { lat: 30.325, lng: -9.4131 } },
+  { id: "aga-airport", name: "Agadir Al Massira Airport", shortName: "Agadir Airport", detail: "AGA", iata: "AGA", regionId: "agadir", kind: "airport", coordinates: { lat: 30.325, lng: -9.4131 } },
   { id: "agadir-centre", name: "Agadir city centre", regionId: "agadir", kind: "city", coordinates: { lat: 30.4202, lng: -9.5982 } },
-  { id: "agadir-bay", name: "Agadir Bay hotels / Founty", detail: "Hotel zone", regionId: "agadir", kind: "area", coordinates: { lat: 30.396, lng: -9.596 } },
+  { id: "agadir-bay", name: "Agadir Bay hotels / Founty", shortName: "Agadir Bay hotels", detail: "Hotel zone", regionId: "agadir", kind: "area", coordinates: { lat: 30.396, lng: -9.596 } },
   { id: "agadir-marina", name: "Agadir Marina", regionId: "agadir", kind: "area", coordinates: { lat: 30.4285, lng: -9.6235 } },
   { id: "inezgane", name: "Inezgane", regionId: "agadir", kind: "city", coordinates: { lat: 30.3553, lng: -9.537 } },
 
@@ -40,7 +40,7 @@ export const locations: Location[] = [
   // Long distance
   { id: "essaouira", name: "Essaouira", regionId: "long-distance", kind: "city", coordinates: { lat: 31.5085, lng: -9.7595 } },
   { id: "marrakech-city", name: "Marrakech city", detail: "Medina & Guéliz", regionId: "long-distance", kind: "city", coordinates: { lat: 31.6295, lng: -7.9811 } },
-  { id: "rak-airport", name: "Marrakech Menara Airport", detail: "RAK", iata: "RAK", regionId: "long-distance", kind: "airport", coordinates: { lat: 31.6069, lng: -8.0363 } },
+  { id: "rak-airport", name: "Marrakech Menara Airport", shortName: "Marrakech Airport", detail: "RAK", iata: "RAK", regionId: "long-distance", kind: "airport", coordinates: { lat: 31.6069, lng: -8.0363 } },
 ];
 
 const byId = new Map(locations.map((l) => [l.id, l]));

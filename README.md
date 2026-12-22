@@ -1,18 +1,21 @@
-# AgadirToursHub — homepage
+# AgadirToursHub
 
-Front end for the AgadirToursHub booking platform: airport transfers, excursions
-and activities in Agadir and southern Morocco. This repository currently holds the
-**homepage only**. There is no backend, database, authentication or payment in this
-repo, and the booking search is wired to a handler ready for a future API.
+Website for AgadirToursHub: airport transfers, excursions and activities in Agadir
+and southern Morocco, in English, French, Spanish and Arabic. One Next.js app holds the public site, the booking requests,
+the contact form and a single-admin dashboard at `/admin`. Data lives in MySQL
+(Hostinger). There is no online payment: the admin confirms each request.
 
 **Stack:** Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript ·
-Tailwind CSS v4 · lucide-react · `next/image` · `next/font` (Plus Jakarta Sans + Inter).
+Tailwind CSS v4 · MySQL (`mysql2`) · `zod` · `sharp` · `nodemailer` · lucide-react.
+
+**Deploying:** see [docs/DEPLOIEMENT-HOSTINGER.md](docs/DEPLOIEMENT-HOSTINGER.md)
+(Hostinger Business/Cloud Node.js app, French).
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # all values optional
+cp .env.example .env.local   # fill the database part for the admin
 npm run dev                  # http://localhost:3000
 ```
 
@@ -22,7 +25,9 @@ npm run dev                  # http://localhost:3000
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run images` | Rebuild logo lockups, icons, OG image and optimised photos from `assets-src/` |
+| `npm run check-translations [-- http://localhost:3000]` | List the catalogue texts without a translation; with an address, also checks what is in the database |
+| `npm run create-admin -- you@example.com [--sql]` | Create the admin account (or reset its password) |
+| `npm run images` | Rebuild logo files, icons, OG image and optimised photos from `assets-src/` |
 
 Before going live, work through [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md).
 It lists every business fact that must be confirmed: contacts, prices, policies,
@@ -31,36 +36,57 @@ trust claims and photography.
 ## Where things live
 
 ```
-app/                 layout (metadata, fonts), page, sitemap, robots, icons, OG image
+app/                 (site) public pages in English · [lang]/ the same pages in fr, es, ar · admin/ dashboard · api/ JSON API · uploads/ photo files
+database/            MySQL schema, seed and migrations (import in phpMyAdmin, in order)
+lib/server/          server-only: env, MySQL pool, auth, validation, photos, emails
 components/
   home/              one component per homepage section
-  booking/           universal search: tabs, forms, fields (combobox, calendar, passengers), result dialog
-  cards/             Transfer / Experience / Destination / Vehicle / Review cards
+  booking/           hero search: tabs, forms, fields (combobox, calendar, passengers), request form
+  trip/              the page of an excursion, activity or transfer: price panel, plan, photos, request
+  cards/             trip and experience cards
   layout/            Header, desktop + mobile nav, menus, Footer, Analytics
   ui/                Price, Carousel, SectionHeader, FavoriteButton, Rating, social icons
-config/              site.ts (contacts, social, feature flags, analytics), i18n.ts, currency.ts
-data/                demo catalogue: locations, transfers, experiences, destinations, vehicles, FAQ, reviews, navigation
+config/              site.ts (contacts, social, feature flags, analytics), i18n.ts (languages), currency.ts
+i18n/                texts of the interface, one file per language (types.ts keeps them complete)
+data/                demo catalogue: locations, transfers, experiences, destinations, vehicles, FAQ, reviews, navigation; translations.ts
 types/               catalog.ts (Transfer, Experience, Destination, Vehicle, Pricing…), booking.ts (search requests/results)
-lib/booking/         form state, validation, request builders, search client
+lib/booking/         form state, validation, page addresses, price totals
 lib/                 formatting, dates, analytics, WhatsApp link builder, routes, structured data
 hooks/               currency/favourites stores, dismiss, scroll lock, today
 scripts/             process-images.mjs
 assets-src/          original artwork (logo, asset pack). Edit these, never the files in public/
 ```
 
+## Languages
+
+English has no prefix (`/contact`); the others do (`/fr/contact`, `/es/contact`,
+`/ar/contact`). Arabic reads from right to left: use the logical classes (`ms-`,
+`pe-`, `start-`, `text-start`), never `ml-` or `left-`. The admin is in French.
+
+- **Interface texts:** `i18n/en.ts` and its three translations. A missing text is a
+  TypeScript error. Read them with `getI18n()` on the server, `useI18n()` in the browser.
+- **Trips, places, FAQ:** `data/translations.ts`, by English text. A text written or
+  changed in the admin is shown as written, in every language, until its
+  translation is added there; `npm run check-translations` lists what is missing.
+- **Emails:** the message sent when a request arrives is in the visitor's language.
+  The confirmed, rejected and cancelled messages are in English: the language is
+  not stored with the booking.
+- **A new language:** `config/i18n.ts`, a file in `i18n/`, `lib/i18n/dictionaries.ts`,
+  a column in `data/translations.ts`, and the size of the title in `components/home/Hero.tsx`.
+
 ## Key behaviours
 
-- **Search → API.** Each tab builds a typed request (`TransferSearchRequest`,
-  `ExcursionSearchRequest`, `ActivitySearchRequest`), validates it, tracks it,
-  and calls `submitSearch()` in `lib/booking/search-client.ts`. With
-  `NEXT_PUBLIC_BOOKING_API_URL` set, it posts to `/search/{transfers|excursions|activities}`
-  and expects a `BookingSearchResult`. Without it, the result dialog summarises
-  the trip and says honestly that online booking is launching soon. Nothing on
-  the page claims availability or confirms a booking.
-- **Cards pre-fill the search.** "View options" / "Check availability" buttons,
-  header menus and footer links fill the matching search tab and scroll to it.
-  This means no links point to pages that do not exist yet. Future routes live in
-  `lib/routes.ts` with `published: false`.
+- **Search → the trip's own page.** The hero search checks the form, then opens
+  `/excursions/…`, `/activities/…` or `/transfers/<from>-to-<to>` with the plan in
+  the address (`?date=2026-12-30&adults=2`, see `lib/booking/trip-url.ts`). The page
+  shows the price for that group, the photos, the plan of the day and the request
+  form. Changing the date or group there updates the address, so it can be shared.
+- **A request is not a booking.** The form posts to `/api/public/bookings`; the
+  business confirms by hand. Totals (`lib/booking/quote.ts`) read "Estimate" until
+  the price is confirmed in the admin. Routes without a listed price show
+  "Price on request" and are kept out of search engines.
+- **Every trip has a page.** Until the business writes an activity's plan in the
+  admin, the draft in `data/activity-pages.ts` is used.
 - **Nothing is invented.** Contacts, socials, WhatsApp, reviews and ratings are
   hidden until real values are provided. Unconfirmed prices carry `confirmed: false`.
 - **Currency.** Prices are stored in MAD; EUR/GBP/USD are shown as indicative
@@ -70,7 +96,7 @@ assets-src/          original artwork (logo, asset pack). Edit these, never the 
   and the page is statically prerendered.
 - **Accessibility:** WAI-ARIA combobox, date grid and tabs patterns with full
   keyboard support, a skip link, native `<dialog>`/`<details>`, reduced-motion
-  support, and contrast-checked colours (the orange CTA uses navy text).
+  support, and contrast-checked colours (main buttons: white on black `--color-brand`, 19:1).
 - **SEO:** a single H1, metadata and Open Graph, JSON-LD (TravelAgency, WebSite,
   FAQPage), and a sitemap/robots generated from published routes.
 

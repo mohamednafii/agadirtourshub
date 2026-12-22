@@ -1,22 +1,22 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/cn";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 interface CarouselProps {
   label: string;
+  /** Heading shown on the same line as the previous/next buttons. */
+  title: ReactNode;
   children: ReactNode;
-  /** Classes for the scrolling track (set item widths on children). */
-  trackClassName?: string;
-  className?: string;
 }
 
 /**
- * Native scroll-snap carousel with previous/next controls. Content is
- * server-rendered; this only adds the buttons. Swipe works without JS.
+ * Native scroll-snap row that runs off the edge of the screen, with
+ * previous/next controls. Content is server-rendered; swipe works without JS.
  */
-export function Carousel({ label, children, trackClassName, className }: CarouselProps) {
+export function Carousel({ label, title, children }: CarouselProps) {
+  const { t, dir: direction } = useI18n();
   const trackRef = useRef<HTMLUListElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -24,8 +24,10 @@ export function Carousel({ label, children, trackClassName, className }: Carouse
   const update = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    // Negative when the page reads from right to left.
+    const scrolled = Math.abs(el.scrollLeft);
+    setCanPrev(scrolled > 4);
+    setCanNext(scrolled + el.clientWidth < el.scrollWidth - 4);
   }, []);
 
   useEffect(() => {
@@ -41,32 +43,31 @@ export function Carousel({ label, children, trackClassName, className }: Carouse
     };
   }, [update]);
 
-  const scroll = (dir: 1 | -1) => {
+  const scroll = (step: 1 | -1) => {
     const el = trackRef.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: reduce ? "auto" : "smooth" });
+    el.scrollBy({ left: step * (direction === "rtl" ? -1 : 1) * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const btn =
-    "inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-white text-ocean-900 shadow-xs transition-colors hover:border-ocean-600 hover:bg-ocean-50 disabled:pointer-events-none disabled:opacity-35";
+  const btn = "inline-flex size-12 items-center justify-center text-ink transition-opacity disabled:opacity-25";
 
   return (
-    <div className={cn("relative", className)} role="region" aria-roledescription="carousel" aria-label={label}>
-      <div className="absolute -top-[72px] right-0 hidden gap-2 md:flex">
-        <button type="button" className={btn} onClick={() => scroll(-1)} disabled={!canPrev} aria-label="Previous">
-          <ChevronLeft className="size-5" aria-hidden />
-        </button>
-        <button type="button" className={btn} onClick={() => scroll(1)} disabled={!canNext} aria-label="Next">
-          <ChevronRight className="size-5" aria-hidden />
-        </button>
+    <div role="region" aria-roledescription="carousel" aria-label={label}>
+      <div className="gutter mb-8 flex items-end justify-between md:mb-12">
+        {title}
+        <div className="-me-3 hidden md:flex">
+          <button type="button" className={btn} onClick={() => scroll(-1)} disabled={!canPrev} aria-label={t.media.previous}>
+            <ArrowLeft className="size-7 rtl:rotate-180" strokeWidth={1.5} aria-hidden />
+          </button>
+          <button type="button" className={btn} onClick={() => scroll(1)} disabled={!canNext} aria-label={t.media.next}>
+            <ArrowRight className="size-7 rtl:rotate-180" strokeWidth={1.5} aria-hidden />
+          </button>
+        </div>
       </div>
       <ul
         ref={trackRef}
-        className={cn(
-          "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0",
-          trackClassName,
-        )}
+        className="gutter flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto scrollbar-none md:scroll-px-8 md:gap-6 xl:scroll-px-12"
       >
         {children}
       </ul>

@@ -1,7 +1,9 @@
 "use client";
 
-import { Minus, Plus, UsersRound } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useId } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import type { Plural } from "@/i18n/types";
 import { cn } from "@/lib/cn";
 import type { PartyComposition } from "@/types/booking";
 import { FieldShell } from "./FieldShell";
@@ -10,8 +12,8 @@ interface PassengerSelectorProps {
   id: string;
   label: string;
   sheetTitle: string;
-  /** Noun used in the summary, e.g. "passenger". */
-  noun: { one: string; other: string };
+  /** Counted noun of the summary, e.g. "2 passengers". */
+  noun: Plural;
   value: PartyComposition;
   onChange: (value: PartyComposition) => void;
   maxTotal: number;
@@ -21,12 +23,6 @@ interface PassengerSelectorProps {
   onOpenChange: (open: boolean) => void;
   align?: "start" | "end";
   className?: string;
-}
-
-export function summariseParty(p: PartyComposition, noun: { one: string; other: string }) {
-  const total = p.adults + p.children;
-  if (p.children === 0) return `${total} ${total === 1 ? noun.one : noun.other}`;
-  return `${p.adults} ${p.adults === 1 ? "adult" : "adults"} · ${p.children} ${p.children === 1 ? "child" : "children"}`;
 }
 
 export function PassengerSelector({
@@ -44,6 +40,7 @@ export function PassengerSelector({
   align = "end",
   className,
 }: PassengerSelectorProps) {
+  const { t, fill, party } = useI18n();
   const total = value.adults + value.children;
   const atMax = total >= maxTotal;
   const statusId = useId();
@@ -52,9 +49,8 @@ export function PassengerSelector({
     <FieldShell
       id={id}
       label={label}
-      icon={UsersRound}
-      value={summariseParty(value, noun)}
-      placeholder="Add travellers"
+      value={party(value, noun)}
+      placeholder={t.fields.addTravellers}
       error={error}
       open={open}
       onOpenChange={onOpenChange}
@@ -65,8 +61,10 @@ export function PassengerSelector({
     >
       <div className="p-4 md:p-5">
         <Counter
-          label="Adults"
-          description="Age 12 and over"
+          label={t.party.adults}
+          description={t.party.adultsAge}
+          addLabel={t.party.addAdult}
+          removeLabel={t.party.removeAdult}
           value={value.adults}
           min={1}
           canIncrement={!atMax}
@@ -75,22 +73,24 @@ export function PassengerSelector({
         />
         <div className="my-3 h-px bg-line" />
         <Counter
-          label="Children"
-          description="Age 0 to 11"
+          label={t.party.children}
+          description={t.party.childrenAge}
+          addLabel={t.party.addChild}
+          removeLabel={t.party.removeChild}
           value={value.children}
           min={0}
           canIncrement={!atMax}
           onChange={(children) => onChange({ ...value, children })}
         />
         <p id={statusId} aria-live="polite" className="mt-4 text-[13px] leading-5 text-ink-muted">
-          {atMax ? `Maximum of ${maxTotal} per booking. For larger groups, contact our team.` : hint}
+          {atMax ? fill(t.party.max, { n: maxTotal }) : hint}
         </p>
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="mt-4 h-12 w-full rounded-md bg-ocean-700 text-[15px] font-semibold text-white transition-colors hover:bg-ocean-800 md:h-11"
+          className="mt-4 h-12 w-full bg-ink text-[15px] font-medium text-white transition-colors hover:bg-ocean-800 md:h-11"
         >
-          Done
+          {t.fields.done}
         </button>
       </div>
     </FieldShell>
@@ -100,6 +100,8 @@ export function PassengerSelector({
 function Counter({
   label,
   description,
+  addLabel,
+  removeLabel,
   value,
   min,
   canIncrement,
@@ -108,6 +110,8 @@ function Counter({
 }: {
   label: string;
   description: string;
+  addLabel: string;
+  removeLabel: string;
   value: number;
   min: number;
   canIncrement: boolean;
@@ -131,7 +135,7 @@ function Counter({
           className={btn}
           disabled={value <= min}
           onClick={() => onChange(value - 1)}
-          aria-label={`Remove one ${label === "Adults" ? "adult" : "child"}`}
+          aria-label={removeLabel}
           data-autofocus={autoFocus ? true : undefined}
         >
           <Minus className="size-4" aria-hidden />
@@ -144,7 +148,7 @@ function Counter({
           className={btn}
           disabled={!canIncrement}
           onClick={() => onChange(value + 1)}
-          aria-label={`Add one ${label === "Adults" ? "adult" : "child"}`}
+          aria-label={addLabel}
         >
           <Plus className="size-4" aria-hidden />
         </button>

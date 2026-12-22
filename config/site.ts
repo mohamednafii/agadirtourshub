@@ -8,14 +8,10 @@
 
 export const siteConfig = {
   name: "AgadirToursHub",
-  tagline: "Explore Agadir & Beyond",
-  description:
-    "Book private airport transfers, day trips and activities in Agadir, Taghazout and across Morocco. Clear prices per vehicle and local drivers and guides.",
 
   /** Canonical origin, no trailing slash. TODO(business): set NEXT_PUBLIC_SITE_URL. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.agadirtourshub.com").replace(/\/$/, ""),
 
-  defaultLocale: "en",
   defaultCurrency: "MAD" as const,
 
   contact: {
@@ -63,9 +59,6 @@ export const siteConfig = {
     ga4MeasurementId: (process.env.NEXT_PUBLIC_GA4_ID ?? "").trim(),
     googleAdsId: (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? "").trim(),
   },
-
-  /** Booking API base URL. Empty during the frontend-only phase. */
-  bookingApiUrl: (process.env.NEXT_PUBLIC_BOOKING_API_URL ?? "").trim(),
 } as const;
 
 export type SiteConfig = typeof siteConfig;

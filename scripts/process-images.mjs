@@ -28,133 +28,28 @@ async function ensureDir(file) {
 /* Logo                                                                */
 /* ------------------------------------------------------------------ */
 
-const LOGO = src("brand", "logo-original.png");
-// Regions measured from the official 1536×1024 artwork.
-const EMBLEM = { left: 281, top: 106, width: 909, height: 610 };
-const WORDMARK = { left: 120, top: 716, width: 1296, height: 199 }; // wordmark + tagline
-
-/** Convert a white-background RGB buffer to RGBA by "un-blending" white. */
-function unblendWhite(rgb, width, height, { keepOpaque } = {}) {
-  const outBuf = Buffer.alloc(width * height * 4);
-  for (let i = 0, p = 0; i < rgb.length; i += 3, p++) {
-    const r = rgb[i], g = rgb[i + 1], b = rgb[i + 2];
-    const o = p * 4;
-    if (keepOpaque && keepOpaque[p]) {
-      outBuf[o] = r; outBuf[o + 1] = g; outBuf[o + 2] = b; outBuf[o + 3] = 255;
-      continue;
-    }
-    const a = (255 - Math.min(r, g, b)) / 255;
-    if (a < 0.02) { outBuf[o + 3] = 0; continue; }
-    outBuf[o] = Math.round((r - 255 * (1 - a)) / a);
-    outBuf[o + 1] = Math.round((g - 255 * (1 - a)) / a);
-    outBuf[o + 2] = Math.round((b - 255 * (1 - a)) / a);
-    outBuf[o + 3] = Math.round(a * 255);
-  }
-  return outBuf;
-}
-
-/** Pixels NOT connected to the image border through near-white pixels. */
-function interiorMask(rgb, width, height, threshold = 225) {
-  const isLight = (p) => Math.min(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2]) > threshold;
-  const exterior = new Uint8Array(width * height);
-  const stack = [];
-  for (let x = 0; x < width; x++) stack.push(x, (height - 1) * width + x);
-  for (let y = 0; y < height; y++) stack.push(y * width, y * width + width - 1);
-  while (stack.length) {
-    const p = stack.pop();
-    if (exterior[p] || !isLight(p)) continue;
-    exterior[p] = 1;
-    const x = p % width, y = (p / width) | 0;
-    if (x > 0) stack.push(p - 1);
-    if (x < width - 1) stack.push(p + 1);
-    if (y > 0) stack.push(p - width);
-    if (y < height - 1) stack.push(p + width);
-  }
-  // Grow the exterior by 2px so antialiased edges get un-blended too.
-  const grown = new Uint8Array(exterior);
-  for (let pass = 0; pass < 2; pass++) {
-    const prev = new Uint8Array(grown);
-    for (let p = 0; p < prev.length; p++) {
-      if (prev[p]) continue;
-      const x = p % width;
-      if ((x > 0 && prev[p - 1]) || (x < width - 1 && prev[p + 1]) || prev[p - width] || prev[p + width]) grown[p] = 1;
-    }
-  }
-  const interior = new Uint8Array(width * height);
-  for (let p = 0; p < interior.length; p++) interior[p] = grown[p] ? 0 : 1;
-  return interior;
-}
-
-async function rawRegion(region) {
-  const { data, info } = await sharp(LOGO).removeAlpha().extract(region).raw().toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height };
-}
+// Vector sources: logo.svg, logo-white.svg, logo-mark.svg. The website draws the
+// logo itself (components/layout/logo-paths.ts); these files are for everything else.
+const BRAND = "#111111";
 
 async function buildLogos() {
-  const emblem = await rawRegion(EMBLEM);
-  const word = await rawRegion(WORDMARK);
+  await ensureDir(out("brand", "logo.svg"));
+  for (const name of ["logo.svg", "logo-white.svg", "logo-mark.svg"]) await fs.copyFile(src("brand", name), out("brand", name));
 
-  // Transparent emblem (interior whites such as the buildings stay opaque).
-  const emblemRGBA = unblendWhite(emblem.data, emblem.width, emblem.height, {
-    keepOpaque: interiorMask(emblem.data, emblem.width, emblem.height),
-  });
-  const emblemPng = await sharp(emblemRGBA, { raw: { width: emblem.width, height: emblem.height, channels: 4 } }).png().toBuffer();
+  const markSvg = await fs.readFile(src("brand", "logo-mark.svg"), "utf8");
+  const mark = (size, color) => sharp(Buffer.from(markSvg.replaceAll(BRAND, color)), { density: (72 * size) / 64 }).resize(size, size).png().toBuffer();
+  const tile = (size, background) => sharp({ create: { width: size, height: size, channels: 4, background } });
+  const png = { compressionLevel: 9, palette: true, quality: 95, effort: 10 };
 
-  // Transparent wordmark, original colours.
-  const wordRGBA = unblendWhite(word.data, word.width, word.height);
-  // Reversed wordmark for dark backgrounds: navy ink → white, orange kept.
-  const wordLight = Buffer.from(wordRGBA);
-  for (let o = 0; o < wordLight.length; o += 4) {
-    if (wordLight[o + 3] === 0) continue;
-    const r = wordLight[o], b = wordLight[o + 2];
-    const isOrange = r > 180 && r > b + 60;
-    if (!isOrange) { wordLight[o] = 255; wordLight[o + 1] = 255; wordLight[o + 2] = 255; }
-  }
+  // Square logo for search engines: the mark on white.
+  await tile(768, "#ffffff").composite([{ input: await mark(600, BRAND) }]).png(png).toFile(out("brand", "logo.png"));
 
-  const toPng = (buf) => sharp(buf, { raw: { width: word.width, height: word.height, channels: 4 } }).png().toBuffer();
-  const wordPng = await toPng(wordRGBA);
-  const wordLightPng = await toPng(wordLight);
-
-  // Horizontal lockup: emblem left, original wordmark + tagline right.
-  const blockH = word.height;
-  const emblemH = Math.round(blockH * 1.22);
-  const emblemW = Math.round((emblem.width / emblem.height) * emblemH);
-  const gap = 36;
-  const W = emblemW + gap + word.width;
-  const H = emblemH;
-  const emblemResized = await sharp(emblemPng).resize(emblemW, emblemH, { kernel: "lanczos3" }).png().toBuffer();
-
-  for (const [name, wordmark] of [["logo-lockup.png", wordPng], ["logo-lockup-light.png", wordLightPng]]) {
-    const file = out("brand", name);
-    await ensureDir(file);
-    const composed = await sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite([
-        { input: emblemResized, left: 0, top: 0 },
-        { input: wordmark, left: emblemW + gap, top: Math.round((H - blockH) / 2) + 4 },
-      ])
-      .png()
-      .toBuffer();
-    await sharp(composed)
-      .resize(Math.round(W / 2), null, { kernel: "lanczos3" }) // ~2x the max display width
-      .png({ compressionLevel: 9, palette: false })
-      .toFile(file);
-    console.log("✓", path.relative(ROOT, file));
-  }
-
-  // Full stacked logo (used for structured data / OG fallbacks).
-  await sharp(LOGO).resize(768).png({ compressionLevel: 9 }).toFile(out("brand", "logo.png"));
-
-  // App icons from the emblem.
-  const square = async (size, bg) => {
-    const pad = Math.round(size * 0.06);
-    const inner = await sharp(emblemPng).resize(size - pad * 2, size - pad * 2, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-    return sharp({ create: { width: size, height: size, channels: 4, background: bg } }).composite([{ input: inner, left: pad, top: pad }]).png();
-  };
-  // Palette PNGs keep the favicon light (~20 KB instead of ~200 KB).
-  const iconPng = { compressionLevel: 9, palette: true, quality: 90, effort: 10 };
-  await sharp(await (await square(256, { r: 0, g: 0, b: 0, alpha: 0 })).toBuffer()).png(iconPng).toFile(path.join(APP, "icon.png"));
-  await sharp(await (await square(180, { r: 255, g: 255, b: 255, alpha: 1 })).toBuffer()).png(iconPng).toFile(path.join(APP, "apple-icon.png"));
-  console.log("✓ app/icon.png, app/apple-icon.png");
+  // Browser tab: white hill and a thin white edge, so it also reads on dark tabs.
+  const disc = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><circle cx="128" cy="128" r="128" fill="#fff"/></svg>');
+  await tile(256, { r: 0, g: 0, b: 0, alpha: 0 }).composite([{ input: disc }, { input: await mark(236, BRAND) }]).png(png).toFile(path.join(APP, "icon.png"));
+  // Phone home screen: white on blue.
+  await tile(180, BRAND).composite([{ input: await mark(116, "#ffffff") }]).png(png).toFile(path.join(APP, "apple-icon.png"));
+  console.log("✓ logo files, app/icon.png, app/apple-icon.png");
 }
 
 /* ------------------------------------------------------------------ */
@@ -223,12 +118,104 @@ async function buildPhotos() {
   for (const name of ["quad-biking", "camel-riding", "horse-riding", "surfing", "sandboarding"]) {
     await legacy(src("activities", `${name}.webp`), out("activities", `${name}.webp`));
   }
-
-  // Open Graph image 1200×630 (downscaled from the hero, never enlarged).
-  const og = await sharp(HERO).extract({ left: 0, top: 30, width: 1672, height: 878 }).resize(1200, 630, { kernel: "lanczos3" }).modulate({ saturation: 0.95 }).toBuffer();
-  await sharp(og).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(APP, "opengraph-image.jpg"));
-  console.log("✓ app/opengraph-image.jpg");
 }
 
-await buildLogos();
-await buildPhotos();
+/**
+ * Editorial photography (public domain / CC BY — sources and credits in
+ * data/photos.ts). Capped at 2880 px; light tone adjustments only.
+ */
+async function buildEditorial(one) {
+  const dir = src("editorial");
+  if (!one) await fs.rm(out("editorial"), { recursive: true, force: true });
+  const tone = {
+    "paradise-valley-pool": { brightness: 1.22, saturation: 1.04 },
+    "souk-spices": { saturation: 0.88 },
+    dunes: { saturation: 0.86 },
+    "dunes-shadows": { saturation: 0.86 },
+    "taghazout-boats": { saturation: 0.92 },
+    "taghazout-camel": { saturation: 0.92 },
+    sandboarding: { saturation: 1.12, brightness: 0.98 },
+  };
+  for (const file of (await fs.readdir(dir)).sort()) {
+    const name = path.parse(file).name;
+    if (one && name !== one) continue;
+    const target = out("editorial", `${name}.webp`);
+    await ensureDir(target);
+    const info = await sharp(path.join(dir, file))
+      .rotate()
+      .resize({ width: 2880, height: 2880, fit: "inside", withoutEnlargement: true })
+      .modulate(tone[name] ?? {})
+      .webp({ quality: 84, effort: 5, smartSubsample: true })
+      .toFile(target);
+    console.log("✓", path.relative(ROOT, target), `${info.width}x${info.height}`);
+  }
+}
+
+/** The business's own photos (assets-src/sunshine), toned down to sit with the rest of the site. */
+const CLIENT = {
+  1: "timlaline-rider",
+  2: "timlaline-crew",
+  3: "timlaline-quad-red",
+  4: "timlaline-quad-teal",
+  5: "timlaline-quads-pair",
+};
+
+async function buildClient() {
+  for (const [file, name] of Object.entries(CLIENT)) {
+    await photo(src("sunshine", `${file}.jpg`), out("client", `${name}.webp`), { saturation: 0.88, quality: 86 });
+  }
+}
+
+/**
+ * The camel riders alone, cut out of the hero photo so the title can sit
+ * behind them. The riders are far darker or more saturated than the pale
+ * dust around them, so a soft threshold on both isolates them.
+ */
+async function buildHeroCutout() {
+  const { data, info } = await sharp(out("editorial", "camel-riders-dust.webp")).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const alpha = Buffer.alloc(w * h);
+  const ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  for (let i = 0, p = 0; p < w * h; i += 3, p++) {
+    const y = p / w / h;
+    if (y < 0.26 || y > 0.58) continue; // only the part the title can touch
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+    alpha[p] = Math.round(255 * ramp(-y, -0.58, -0.52) * Math.max(ramp(luma, 176, 138), ramp(chroma, 62, 92)));
+  }
+  // Close pinholes inside the figures, keep the edge soft.
+  const mask = await sharp(alpha, { raw: { width: w, height: h, channels: 1 } }).median(5).blur(0.8).toColourspace("b-w").raw().toBuffer();
+  const target = out("editorial", "camel-riders-cutout.webp");
+  await sharp(data, { raw: { width: w, height: h, channels: 3 } }).joinChannel(mask, { raw: { width: w, height: h, channels: 1 } }).webp({ quality: 84, alphaQuality: 90, effort: 5 }).toFile(target);
+  console.log("✓", path.relative(ROOT, target));
+
+  // Image shown when the site is shared.
+  const logo = await sharp(src("brand", "logo.svg"), { density: 150 }).resize({ width: 380 }).png().toBuffer();
+  await sharp(out("editorial", "camel-riders-dust.webp"))
+    .extract({ left: 340, top: 330, width: 2540, height: 1333 })
+    .resize(1200, 630)
+    .composite([{ input: logo, left: 56, top: 48 }])
+    .jpeg({ quality: 86 })
+    .toFile(path.join(APP, "opengraph-image.jpg"));
+  console.log("✓ app/opengraph-image.jpg");
+
+  // Phones only see a slice of the shot. PHONE matches object-position 64% in Hero.tsx,
+  // so the crop shows exactly what the full photo would, at a third of the weight.
+  const cw = Math.round(h * 0.72);
+  const PHONE = { left: Math.round((w - cw) * 0.64), top: 0, width: cw, height: h };
+  for (const name of ["camel-riders-dust", "camel-riders-cutout"]) {
+    await sharp(out("editorial", `${name}.webp`)).extract(PHONE).webp({ quality: 86, alphaQuality: 90, effort: 5 }).toFile(out("editorial", `${name}-phone.webp`));
+    console.log("✓", `${name}-phone.webp`, `${cw}x${h}`);
+  }
+}
+
+// `npm run images -- logo` rebuilds the logo files and icons.
+// `npm run images -- client` rebuilds the business's own photos.
+// `npm run images -- editorial [name]` rebuilds only the editorial set, or one photo of it.
+const only = process.argv[2];
+if (!only || only === "logo") await buildLogos();
+if (!only) await buildPhotos();
+if (!only || only === "client") await buildClient();
+if (!only || only === "editorial") await buildEditorial(process.argv[3]);
+if (!only || only === "editorial" || only === "cutout") await buildHeroCutout();

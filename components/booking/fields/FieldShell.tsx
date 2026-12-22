@@ -1,7 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useCallback, useEffect, useRef, type ComponentType, type FocusEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type FocusEvent, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useDismiss } from "@/hooks/useDismiss";
 import { cn } from "@/lib/cn";
@@ -11,7 +12,6 @@ const MOBILE_QUERY = "(max-width: 767.98px)";
 interface FieldShellProps {
   id: string;
   label: string;
-  icon: ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;
   /** Rendered value; when empty the placeholder is shown. */
   value?: ReactNode;
   placeholder: string;
@@ -36,7 +36,6 @@ interface FieldShellProps {
 export function FieldShell({
   id,
   label,
-  icon: Icon,
   value,
   placeholder,
   error,
@@ -49,6 +48,7 @@ export function FieldShell({
   className,
   children,
 }: FieldShellProps) {
+  const { t } = useI18n();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -62,6 +62,15 @@ export function FieldShell({
 
   useDismiss(wrapperRef, open, close);
   useBodyScrollLock(open, MOBILE_QUERY);
+
+  // Desktop: open upwards when the panel would run off the bottom of the screen.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const field = wrapperRef.current?.getBoundingClientRect();
+    if (!open || !panel || !field) return;
+    const below = window.innerHeight - field.bottom;
+    panel.dataset.side = below < panel.offsetHeight + 16 && field.top > below ? "top" : "bottom";
+  }, [open]);
 
   // Move focus into the panel when it opens.
   useEffect(() => {
@@ -87,11 +96,6 @@ export function FieldShell({
 
   return (
     <div ref={wrapperRef} className={cn("relative min-w-0", className)} onBlur={onBlur}>
-      {/* Desktop single-row bar: thin divider between segments (hidden on the first one). */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-0 top-1/2 hidden h-7 w-px -translate-y-1/2 bg-line-strong xl:block [:first-child>&]:hidden"
-      />
       <button
         ref={triggerRef}
         id={id}
@@ -102,35 +106,19 @@ export function FieldShell({
         aria-describedby={error ? errorId : undefined}
         onClick={() => onOpenChange(!open)}
         className={cn(
-          // Filled fields on phones and tablets; on the desktop single-row bar they sit
-          // flat on the white bar and only tint on hover.
-          "group relative flex h-[60px] w-full items-center gap-3 rounded-xl border border-transparent px-2.5 text-left transition-[background-color,box-shadow] duration-200 md:h-14 xl:px-3",
-          "focus-visible:outline-offset-0",
-          open
-            ? "bg-white ring-2 ring-ocean-600 xl:shadow-[0_8px_24px_-6px_rgb(6_36_61/0.28)] xl:ring-1 xl:ring-line"
-            : error
-              ? "bg-red-50 ring-1 ring-danger/70"
-              : "bg-sand-100 hover:bg-sand-200/70 xl:bg-transparent xl:hover:bg-sand-100",
+          "relative flex h-[68px] w-full flex-col justify-center border-b px-0 text-start transition-colors duration-200 lg:h-20 lg:border-b-0 lg:border-s lg:px-6",
+          error ? "border-danger" : "border-line lg:hover:bg-sand-100",
+          open && "lg:bg-sand-100",
         )}
       >
-        <span
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
-            error ? "bg-white text-danger" : "bg-white text-ocean-700 shadow-xs xl:bg-ocean-50 xl:shadow-none xl:group-hover:bg-white",
-          )}
-        >
-          <Icon className="size-[18px]" strokeWidth={1.9} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold leading-4 text-ink">{label}</span>
-          <span className="mt-0.5 block truncate text-sm leading-5 text-ink">
-            {value || <span className="text-ink-muted">{placeholder}</span>}
-          </span>
+        <span className={cn("block text-[13px] leading-4", error ? "text-danger" : "text-ink-muted")}>{label}</span>
+        <span className="mt-1 block w-full truncate text-[17px] font-medium leading-6 text-ink">
+          {value || <span className="text-ink-subtle">{placeholder}</span>}
         </span>
       </button>
 
       {error && (
-        <p id={errorId} className="mt-1.5 px-1 text-[13px] font-medium leading-4 text-danger">
+        <p id={errorId} className="mt-1.5 text-[13px] font-medium leading-4 text-danger lg:absolute lg:start-0 lg:top-full lg:bg-danger lg:px-6 lg:py-2 lg:text-white">
           {error}
         </p>
       )}
@@ -141,7 +129,7 @@ export function FieldShell({
           <div
             aria-hidden
             onClick={close}
-            className="fixed inset-0 z-50 animate-fade-in bg-ocean-950/45 md:hidden"
+            className="fixed inset-0 z-50 animate-fade-in bg-black/45 md:hidden"
           />
           <div
             ref={panelRef}
@@ -150,19 +138,19 @@ export function FieldShell({
             aria-label={sheetTitle}
             className={cn(
               "fixed inset-x-0 bottom-0 z-50 flex flex-col bg-white shadow-pop",
-              sheet === "full" ? "top-0 animate-sheet-in" : "max-h-[88dvh] animate-sheet-in rounded-t-xl",
-              "md:absolute md:inset-x-auto md:bottom-auto md:top-[calc(100%+8px)] md:max-h-none md:animate-pop-in md:rounded-lg md:border md:border-line",
-              align === "end" ? "md:right-0" : "md:left-0",
+              sheet === "full" ? "top-0 animate-sheet-in" : "max-h-[88dvh] animate-sheet-in ",
+              "md:absolute md:inset-x-auto md:bottom-auto md:top-full md:max-h-none md:animate-pop-in md:data-[side=top]:bottom-full md:data-[side=top]:top-auto",
+              align === "end" ? "md:end-0" : "md:start-0",
               panelClassName,
             )}
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3 md:hidden">
-              <p className="font-display text-base font-semibold text-ocean-900">{sheetTitle}</p>
+              <p className="text-[17px] font-medium">{sheetTitle}</p>
               <button
                 type="button"
                 onClick={close}
-                className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-sand-100"
-                aria-label="Close"
+                className="-me-2 inline-flex size-11 items-center justify-center text-ink"
+                aria-label={t.fields.close}
               >
                 <X className="size-5" aria-hidden />
               </button>

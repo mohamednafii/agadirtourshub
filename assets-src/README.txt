@@ -9,8 +9,13 @@ destinations/   agadir-seafront-beach.png (cropped in the script to exclude a th
 excursions/     peugeot-traveller-agadir-kasbah.png (private driver day)
 transfers/      peugeot-traveller-sunset-riad.png (airport transfers category card)
 fleet/          ford-tourneo-custom-agadir-coast.png, peugeot-traveller-moroccan-riad.png
+editorial/      real photos under CC0 / CC BY / CC BY-SA licences used across the site; credits in data/photos.ts
+                (paradise-valley-swimmer.jpg is NOT used: recognisable people, no release)
+sunshine/       the business's own quad photos and video, Timlaline dunes (`npm run images -- client`).
+                The web video public/videos/timlaline-quads.mp4 is seconds 4.6-16.9, brightened, looped, no sound
 activities/     INTERIM low-res asset-sheet crops (134 px tall) — replace before launch
-brand/          official logo
+brand/          logo.svg, logo-white.svg (on photos), logo-mark.svg: the current logo, black #111111
+                (`npm run images -- logo` rebuilds the icons). logo-original.png and logo.webp: the first logo, kept for reference
 icons/, reference/  original asset pack material (not published)
 _retired/       replaced sources (Ford corniche hero, Mercedes hero, minibus/VIP/standard renders, old crops) — not published
 

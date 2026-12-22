@@ -1,22 +1,14 @@
+import type { Viewport } from "next";
 import type { ReactNode } from "react";
-import { BookingSearchProvider } from "@/components/booking/BookingSearchProvider";
-import { CatalogProvider } from "@/components/catalog/CatalogProvider";
-import { Analytics } from "@/components/layout/Analytics";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { getCatalog } from "@/lib/catalog/server";
+import { SiteDocument } from "@/components/site/SiteDocument";
+import { siteMetadata } from "@/lib/seo/metadata";
+import "../globals.css";
 
-/** Public website: header, footer, search state and the catalogue from the admin database. */
-export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const catalog = await getCatalog();
-  return (
-    <CatalogProvider catalog={catalog}>
-      <BookingSearchProvider>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-      </BookingSearchProvider>
-      <Analytics />
-    </CatalogProvider>
-  );
+export const metadata = siteMetadata("en");
+
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
+/** The website in English. The other languages are in app/[lang]. */
+export default function EnglishLayout({ children }: { children: ReactNode }) {
+  return <SiteDocument>{children}</SiteDocument>;
 }

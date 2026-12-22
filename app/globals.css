@@ -23,6 +23,10 @@
   --color-sun-600: #f07510;
   --color-sun-700: #c2560a; /* Orange for text on light backgrounds (AA) */
 
+  /* Website accent: black. The photos bring the colour. White text on it. */
+  --color-brand: #111111;
+  --color-brand-dark: #3a3a3a;
+
   /* Neutrals (warm) */
   --color-sand-50: #faf8f4; /* Page background */
   --color-sand-100: #f4f1ea;
@@ -40,8 +44,8 @@
   --color-danger: #b42318;
 
   /* Typography */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta, ui-sans-serif), var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
 
   --text-display: clamp(2.25rem, 1.35rem + 3.4vw, 3.75rem);
   --text-display--line-height: 1.04;
@@ -72,9 +76,9 @@
   --animate-highlight: highlight 1400ms ease-out forwards;
 
   @keyframes highlight {
-    0% { box-shadow: 0 0 0 0 rgb(255 133 27 / 0); }
-    20% { box-shadow: 0 0 0 4px rgb(255 133 27 / 0.75); }
-    100% { box-shadow: 0 0 0 4px rgb(255 133 27 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(17 17 17 / 0); }
+    20% { box-shadow: 0 0 0 4px rgb(17 17 17 / 0.6); }
+    100% { box-shadow: 0 0 0 4px rgb(17 17 17 / 0); }
   }
 
   @keyframes pop-in {
@@ -146,7 +150,118 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    .photo-drift { animation: none !important; }
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Public website theme                                                       */
+/*                                                                            */
+/* Scoped to `.site` (components/site/SiteDocument.tsx), the admin keeps its   */
+/* own look.                                                                  */
+/* One white canvas, one typeface, square corners: the photos bring the       */
+/* colour. Overriding the tokens restyles every shared component.             */
+/* -------------------------------------------------------------------------- */
+
+@layer base {
+  .site {
+    --font-sans: var(--font-site, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-site, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+
+    --color-ink: #111111;
+    --color-ink-muted: #626262;
+    --color-ink-subtle: #8c8c8c;
+    --color-ocean-50: #f4f4f4;
+    --color-ocean-600: #111111;
+    --color-ocean-700: #111111;
+    --color-ocean-800: #000000;
+    --color-ocean-900: #111111;
+    --color-sand-50: #ffffff;
+    --color-sand-100: #f4f4f4;
+    --color-sand-200: #e7e7e7;
+    --color-line: #e2e2e2;
+    --color-line-strong: #c6c6c6;
+
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: normal;
+  }
+
+  body:has(.site) { background: #fff; }
+
+  /* Photos start under the header, at the very top of the page. With a scroll
+     padding, Next.js takes them for out of view after a navigation and scrolls
+     past them. Anchors use their own scroll-mt instead. */
+  html:has(.site) { scroll-padding-top: 0; }
+
+  .site :is(h1, h2, h3) { font-weight: 500; }
+  .site :focus-visible { border-radius: 0; }
+  .site ::selection { background: var(--color-brand); color: #fff; }
+
+  /* Arabic letters are joined and carry marks above and below: never spaced
+     or squeezed like the Latin titles. */
+  .site:lang(ar), .site:lang(ar) * { letter-spacing: 0 !important; }
+  .site:lang(ar) :is(h1, h2, h3) { line-height: 1.25 !important; }
+}
+
+/* Large condensed titles: place names set like a poster. */
+@utility type-poster {
+  font-stretch: 75%;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+
+@utility type-title {
+  font-stretch: 82%;
+  font-weight: 500;
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem);
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+@utility type-heading {
+  font-stretch: 88%;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+}
+
+/* Full-width page gutter for the photo-led layout. */
+@utility gutter {
+  padding-inline: 1.25rem;
+  @media (min-width: 768px) { padding-inline: 2rem; }
+  @media (min-width: 1280px) { padding-inline: 3rem; }
+}
+
+/* The opening shot eases back into place once, on load. */
+@utility hero-settle {
+  animation: hero-settle 2.2s var(--ease-out-soft) both;
+}
+@keyframes hero-settle {
+  from { transform: scale(1.07); }
+  to { transform: none; }
+}
+
+/* Slow drift of a full-bleed photo while it crosses the screen. */
+@utility photo-drift {
+  @supports (animation-timeline: view()) {
+    animation: photo-drift linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes photo-drift {
+  from { transform: scale(1.14) translateY(-3%); }
+  to { transform: scale(1.14) translateY(3%); }
 }
 
 /* -------------------------------------------------------------------------- */

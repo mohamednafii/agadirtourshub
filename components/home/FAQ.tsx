@@ -1,43 +1,26 @@
 import { Plus } from "lucide-react";
-import { SupportLinks } from "@/components/layout/HeaderUtilities";
-import { hasContactChannel } from "@/lib/whatsapp";
 import { faqItems } from "@/data/faq";
+import { getI18n } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/translate";
 
-/** Accessible accordion built on native <details> — works without JavaScript. */
-export function FAQ() {
+/** Accordion built on native <details> — works without JavaScript. */
+export async function FAQ() {
+  const { t, locale } = await getI18n();
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-20 py-14 md:py-24">
-      <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-4">
-          <h2 id="faq-title" className="text-h2 font-bold">
-            Questions, answered
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-ink-muted md:text-[17px]">
-            Everything you need to know about booking transfers, excursions and activities with us.
-          </p>
-          {hasContactChannel() && (
-            <div className="mt-8 rounded-lg border border-line bg-white p-2">
-              <p className="px-3 pb-1 pt-3 font-display text-[15px] font-semibold text-ocean-900">Still have a question?</p>
-              <SupportLinks context="faq" includeFaq={false} />
-            </div>
-          )}
-        </div>
-
-        <div className="lg:col-span-8">
-          <div className="divide-y divide-line border-y border-line">
-            {faqItems.map((item) => (
-              <details key={item.id} name="faq" className="group">
-                <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-4 text-left focus-ring-inset">
-                  <h3 className="font-display text-base font-semibold text-ocean-900 md:text-[17px]">{item.question}</h3>
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line-strong text-ocean-800 transition-[transform,background-color] duration-200 group-open:rotate-45 group-open:bg-ocean-700 group-open:text-white group-open:border-ocean-700">
-                    <Plus className="size-4" aria-hidden />
-                  </span>
-                </summary>
-                <p className="max-w-[68ch] pb-6 pr-12 text-[15px] leading-relaxed text-ink-muted">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </div>
+    <section id="faq" aria-labelledby="faq-title" className="gutter grid scroll-mt-20 gap-8 py-20 md:py-32 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <h2 id="faq-title" className="type-title lg:sticky lg:top-28 lg:self-start">
+        {t.home.faqTitle}
+      </h2>
+      <div className="border-t border-line">
+        {faqItems.map((item) => (
+          <details key={item.id} name="faq" className="group border-b border-line">
+            <summary className="flex min-h-[72px] cursor-pointer items-center justify-between gap-6 py-4 text-start focus-ring-inset">
+              <h3 className="text-lg leading-snug md:text-xl">{translate(locale, item.question)}</h3>
+              <Plus className="size-6 shrink-0 transition-transform duration-300 group-open:rotate-45" strokeWidth={1.5} aria-hidden />
+            </summary>
+            <p className="max-w-[62ch] pb-7 pe-10 text-[17px] leading-relaxed text-ink-muted">{translate(locale, item.answer)}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

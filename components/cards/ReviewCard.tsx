@@ -1,9 +1,12 @@
 import { BadgeCheck } from "lucide-react";
 import { Rating } from "@/components/ui/Rating";
+import { getI18n } from "@/lib/i18n/server";
 import type { Review } from "@/types/catalog";
 
-export function ReviewCard({ review: r }: { review: Review }) {
-  const date = new Date(r.date).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+export async function ReviewCard({ review: r }: { review: Review }) {
+  const { t, monthYear } = await getI18n();
+  const written = new Date(r.date);
+  const date = monthYear(written.getFullYear(), written.getMonth());
   return (
     <figure className="flex h-full flex-col rounded-lg border border-line bg-white p-5 sm:p-6">
       <Rating value={r.rating} />
@@ -22,7 +25,7 @@ export function ReviewCard({ review: r }: { review: Review }) {
         {r.verifiedBooking && (
           <span className="inline-flex items-center gap-1 text-[13px] font-medium text-success">
             <BadgeCheck className="size-4" aria-hidden />
-            Verified booking
+            {t.reviews.verifiedBooking}
           </span>
         )}
       </figcaption>

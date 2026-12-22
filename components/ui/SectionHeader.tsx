@@ -18,7 +18,7 @@ export function SectionHeader({ id, title, description, eyebrow, action, tone = 
     <div className={cn("mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between md:gap-10", className)}>
       <div className="max-w-2xl">
         {eyebrow && (
-          <p className={cn("mb-3 text-[13px] font-semibold uppercase tracking-[0.12em]", inverse ? "text-sun-400" : "text-sun-700")}>
+          <p className={cn("mb-3 text-[13px] font-semibold uppercase tracking-[0.12em]", inverse ? "text-white/80" : "text-brand")}>
             {eyebrow}
           </p>
         )}

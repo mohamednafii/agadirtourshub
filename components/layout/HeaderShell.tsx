@@ -2,39 +2,34 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-
-/** Pages whose first section is a full-bleed photo the header can sit on. */
-const OVERLAY_PATHS = new Set(["/"]);
+import { splitLocale } from "@/config/i18n";
 
 /**
- * Sticky header that is transparent over the hero photo and turns solid white
- * once the page scrolls. While transparent it carries `data-over`, which the
- * header's children read through the `group/hdr` variants
- * (e.g. `group-data-over/hdr:text-white`).
+ * Sticky header. It sits transparent on the opening photo of the homepage
+ * (pale sky, dark text) and of the trip pages (dark photo, white text), and
+ * turns solid white once the page scrolls. While the text must be white it
+ * carries `data-over`, read by its children through `group-data-over/hdr:*`.
  */
 export function HeaderShell({ children }: { children: ReactNode }) {
-  const overlayPage = OVERLAY_PATHS.has(usePathname());
+  const { path } = splitLocale(usePathname());
+  const onDark = /^\/(excursions|activities|transfers)\//.test(path);
+  const overlayPage = path === "/" || onDark;
   const [atTop, setAtTop] = useState(true);
 
   useEffect(() => {
     if (!overlayPage) return;
-    const update = () => setAtTop(window.scrollY < 8);
+    const update = () => setAtTop(window.scrollY < 24);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, [overlayPage]);
 
-  const over = overlayPage && atTop;
+  const clear = overlayPage && atTop;
 
   return (
     <header
-      data-over={over ? "" : undefined}
-      className={
-        "group/hdr sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300 " +
-        (over
-          ? "border-white/15 bg-transparent"
-          : "border-line bg-white/95 shadow-xs backdrop-blur-md supports-[backdrop-filter]:bg-white/90")
-      }
+      data-over={clear && onDark ? "" : undefined}
+      className={`group/hdr sticky top-0 z-40 h-(--header-h) transition-colors duration-300 [--header-h:64px] md:[--header-h:80px] ${clear ? "bg-transparent" : "bg-white"}`}
     >
       {children}
     </header>

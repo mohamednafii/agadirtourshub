@@ -1,59 +1,80 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
+import type { CSSProperties } from "react";
 import { BookingSearch } from "@/components/booking/BookingSearch";
+import type { Locale } from "@/config/i18n";
+import { photos } from "@/data/photos";
+import { getI18n } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/translate";
 
 /**
- * Hero photo: Agadir's seafront promenade at sunset — the bay and sky on the
- * left (room for the headline), the kasbah hill and the palm-lined promenade
- * on the right.
+ * Opening shot: camel riders crossing the dust. The title stands behind them:
+ * the photo is drawn twice, and the second copy is only the riders, cut out
+ * (scripts/process-images.mjs → buildHeroCutout). The sand fades into the
+ * white page, so the hero has no visible edge.
  *
- * Phones: the photo is a band behind the copy and the panel straddles its
- * bottom edge. From tablet up the photo fills the whole hero, so it shows
- * around and below the search panel. The copy block's minimum height leaves
- * an open band of photo above the panel; on xl it grows with the viewport
- * width but is capped by its height, keeping the whole panel above the fold. 1024–1279 keeps natural flow so
- * the Search button stays above a 768px fold.
- *
- * The hero is pulled up under the sticky header (65px / 73px with its border),
- * which is transparent while it sits on the photo (see HeaderShell); the top
- * padding adds the header height back.
+ * Both copies go through Shot so they always line up. Phones in portrait get a
+ * narrow crop of the same frame, a third of the weight. The section is pulled up
+ * under the sticky header (--header-h in HeaderShell).
  */
-export function Hero() {
+function Shot({ name, alt }: { name: string; alt: string }) {
+  const src = `/images/editorial/${name}`;
+  const { props: phone } = getImageProps({ src: `${src}-phone.webp`, alt, fill: true, sizes: "120vw" });
+  const { props: full } = getImageProps({
+    src: `${src}.webp`,
+    alt,
+    fill: true,
+    sizes: "(min-width: 1024px) 100vw, 170vw",
+    loading: "eager",
+    fetchPriority: "high",
+    className: "object-cover object-[64%_50%] lg:object-[50%_30%]",
+  });
   return (
-    <section aria-labelledby="hero-title" className="relative -mt-[65px] md:z-20 md:-mt-[73px] md:pb-12 lg:pb-14">
-      {/* Phones: photo band behind the copy, panel straddling its edge. Tablet up: full-bleed photo behind the whole hero, panel included. */}
-      <div className="absolute inset-x-0 top-0 h-[505px] overflow-hidden bg-ocean-900 md:bottom-0 md:h-auto">
-        <Image
-          src="/images/hero/agadir-promenade-kasbah-sunset.webp"
-          alt="Agadir’s palm-lined seafront promenade at sunset, with the sandy beach, the bay and the kasbah on the hill above the city"
-          width={1672}
-          height={941}
-          preload
-          fetchPriority="high"
-          sizes="(min-width: 1280px) 100vw, (min-width: 768px) 1400px, 750px"
-          className="absolute inset-0 size-full object-cover object-[80%_50%] md:object-[60%_50%] lg:object-[50%_40%] xl:object-[50%_35%]"
-        />
-        {/* Progressive navy shading: strongest behind the copy, clear over the kasbah and promenade. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_26_45/0.62)_0%,rgb(4_26_45/0.4)_38%,rgb(4_26_45/0.22)_62%,rgb(4_26_45/0.55)_100%)] md:bg-[linear-gradient(90deg,rgb(4_26_45/0.74)_0%,rgb(4_26_45/0.52)_30%,rgb(4_26_45/0.14)_56%,rgb(4_26_45/0)_72%)]"
-        />
-        {/* Keeps the transparent header readable over the bright sky. */}
-        <div aria-hidden className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-ocean-950/55 to-transparent" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-64 bg-gradient-to-t from-ocean-950/60 to-transparent md:block" />
+    <picture>
+      <source media="(max-width: 640px) and (orientation: portrait)" srcSet={phone.srcSet} sizes={phone.sizes} />
+      <img {...full} alt={alt} />
+    </picture>
+  );
+}
+
+/**
+ * Each title fills the width of the screen: `size` is compared to the English
+ * one. `shift` (in em) moves it down to stand behind the riders, or up when
+ * they would hide the dots and tails of the Arabic letters.
+ */
+const TITLE: Record<Locale, { size: number; shift: number }> = {
+  en: { size: 1, shift: 0 },
+  fr: { size: 0.87, shift: 0.09 },
+  es: { size: 0.81, shift: 0.14 },
+  ar: { size: 0.83, shift: -0.2 },
+};
+
+export async function Hero() {
+  const { t, locale } = await getI18n();
+  return (
+    <section aria-labelledby="hero-title" className="relative z-20 -mt-16 md:-mt-20">
+      <div className="relative h-[max(560px,82svh)] overflow-hidden lg:h-[max(640px,100svh)]">
+        <div className="hero-settle absolute inset-0 rtl:-scale-x-100">
+          <Shot name="camel-riders-dust" alt={translate(locale, photos.riders.alt)} />
+          <div aria-hidden className="absolute inset-x-0 top-0 h-3/5 bg-gradient-to-b from-white/60 to-transparent" />
+        </div>
+        <div className="gutter absolute inset-x-0 top-[88px] text-ink md:top-[100px]">
+          <p className="text-[17px] font-medium md:text-xl">{t.home.kicker}</p>
+          <h1
+            id="hero-title"
+            style={{ "--size": TITLE[locale].size, "--shift": `${TITLE[locale].shift}em` } as CSSProperties}
+            className="type-poster mt-3 -ms-[0.035em] whitespace-nowrap text-[calc(var(--size)*clamp(4.25rem,20.4vw,9rem))] lg:mt-[calc(1rem+var(--shift))] lg:text-[calc(var(--size)*min(20.6vw,37svh))]"
+          >
+            {t.home.title}
+          </h1>
+        </div>
+        <div aria-hidden className="hero-settle pointer-events-none absolute inset-0 rtl:-scale-x-100">
+          <Shot name="camel-riders-cutout" alt="" />
+        </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-white via-white/70 to-transparent" />
       </div>
 
-      <div className="container-page relative pt-[101px] sm:pt-[113px] md:pt-[137px] lg:pt-[153px]">
-        <div className="min-h-[280px] max-w-[640px] sm:min-h-[260px] md:min-h-[258px] lg:min-h-0 xl:min-h-[clamp(250px,calc(min(36vw,calc(100svh-210px))-190px),510px)]">
-          <h1 id="hero-title" className="text-display font-extrabold text-white [text-shadow:0_2px_24px_rgb(4_26_45/0.35)] md:max-w-[15ch]">
-            Your next adventure starts in Agadir.
-          </h1>
-          <p className="mt-4 max-w-[520px] text-base leading-relaxed text-white/90 sm:text-[17px] md:mt-5 md:max-w-[440px] md:text-lg lg:max-w-[480px]">
-            Book private transfers, day trips and authentic Moroccan experiences — all in one place.
-          </p>
-        </div>
-        <div className="mt-7 sm:mt-9 md:mt-12 lg:mt-14 xl:mt-0">
-          <BookingSearch />
-        </div>
+      <div className="gutter relative max-lg:-mt-24 lg:absolute lg:inset-x-0 lg:bottom-12">
+        <BookingSearch className="max-lg:p-5 max-lg:pt-1 lg:shadow-[0_24px_60px_-30px_rgb(17_17_17/0.45)]" />
       </div>
     </section>
   );

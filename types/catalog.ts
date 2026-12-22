@@ -45,6 +45,8 @@ export interface ImageAsset {
   height: number;
   /** CSS object-position used when the image is cropped by its container. */
   focus?: string;
+  /** Short silent loop shown over the photo while it is on screen. */
+  film?: string;
 }
 
 export type LocationKind = "airport" | "city" | "area" | "attraction";
@@ -57,6 +59,8 @@ export interface Region {
 export interface Location {
   id: string;
   name: string;
+  /** Used in titles when the full name is too long. */
+  shortName?: string;
   /** Short secondary label (e.g. airport code or area). */
   detail?: string;
   regionId: string;
@@ -113,6 +117,8 @@ export interface ItineraryStop {
   description?: string;
   /** Optional time or moment label, e.g. "3:00 pm" or "Sunset". */
   time?: string;
+  /** Set by the photo layer (data/photos.ts), not stored in the database. */
+  image?: ImageAsset;
 }
 
 /** Content for an experience's own page (/excursions/[slug]). */
@@ -130,6 +136,8 @@ export interface ExperienceDetails {
   goodToKnow?: string[];
   /** Extra photos below the main image (up to 4 are shown in the header grid). */
   gallery: PhotoSlot[];
+  /** Photos shown next to the main one at the top of the page. Set by the photo layer (data/photos.ts), not stored. */
+  heroSides?: ImageAsset[];
   /**
    * false while the content comes from the business's handwritten notes and
    * still has to be confirmed. TODO(business).

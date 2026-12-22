@@ -1,54 +1,26 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { useCurrency } from "@/hooks/usePreferences";
 import { cn } from "@/lib/cn";
-import { convertFromMad, formatMoney, priceBasisLabel } from "@/lib/format";
+import { convertFromMad } from "@/lib/i18n";
 import type { Pricing } from "@/types/catalog";
 
-interface PriceProps {
-  pricing: Pricing;
-  size?: "sm" | "md" | "lg";
-  /** Stack the "From" label above the amount. */
-  stacked?: boolean;
-  className?: string;
-  tone?: "default" | "inverse";
-}
-
-const SIZE = {
-  sm: "text-base",
-  md: "text-lg",
-  lg: "text-2xl",
-};
-
 /**
- * Displays a price in the visitor's chosen currency. Non-MAD amounts are
- * indicative conversions (bookings are charged in MAD).
+ * One-line price for cards: "From 1,000 MAD per vehicle", in the visitor's
+ * currency. Other currencies are indicative: bookings are charged in MAD.
  */
-export function Price({ pricing, size = "md", stacked, className, tone = "default" }: PriceProps) {
+export function InlinePrice({ pricing, className }: { pricing: Pricing | null; className?: string }) {
+  const { t, fill, money, basis } = useI18n();
   const currency = useCurrency();
-  const converted = currency === pricing.currency ? pricing.amount : convertFromMad(pricing.amount, currency);
-  const approx = currency !== pricing.currency;
-  const basis = priceBasisLabel(pricing);
-  const muted = tone === "inverse" ? "text-white/75" : "text-ink-muted";
-
+  if (!pricing) return <span className={className}>{t.price.onRequest}</span>;
+  const converted = currency !== pricing.currency;
+  const price = converted ? `≈ ${money(convertFromMad(pricing.amount, currency), currency)}` : money(pricing.amount, currency);
+  const per = basis(pricing);
   return (
-    <p className={cn("leading-tight", className)}>
-      {pricing.qualifier === "from" && (
-        <span className={cn("text-[13px]", muted, stacked ? "block" : "mr-1")}>From</span>
-      )}
-      <span
-        className={cn("whitespace-nowrap font-display font-bold tabular-nums", SIZE[size], tone === "inverse" ? "text-white" : "text-ocean-900")}
-        title={approx ? `Indicative conversion of ${formatMoney(pricing.amount, "MAD")}. Charged in MAD.` : undefined}
-      >
-        {approx && "≈ "}
-        {formatMoney(converted, currency)}
-      </span>
-      {basis && (
-        <>
-          {" "}
-          <span className={cn("whitespace-nowrap text-[13px]", muted)}>{basis}</span>
-        </>
-      )}
-    </p>
+    <span className={cn("tabular-nums", className)} title={converted ? fill(t.price.charged, { price: money(pricing.amount, "MAD") }) : undefined}>
+      {pricing.qualifier === "from" ? fill(t.price.from, { price }) : price}
+      {per && ` ${per}`}
+    </span>
   );
 }

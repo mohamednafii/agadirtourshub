@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "@/hooks/useDismiss";
 import { cn } from "@/lib/cn";
@@ -9,7 +8,6 @@ interface HeaderPopoverProps {
   trigger: ReactNode;
   /** Accessible name when the trigger has no visible text. */
   triggerLabel?: string;
-  chevron?: boolean;
   align?: "start" | "end" | "center";
   panelClassName?: string;
   triggerClassName?: string;
@@ -23,7 +21,6 @@ interface HeaderPopoverProps {
 export function HeaderPopover({
   trigger,
   triggerLabel,
-  chevron = true,
   align = "start",
   panelClassName,
   triggerClassName,
@@ -63,27 +60,22 @@ export function HeaderPopover({
         aria-label={triggerLabel}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[15px] font-medium transition-colors",
-          tone === "inverse"
-            ? cn("border border-white/25 text-white hover:bg-white/10", open && "bg-white/10")
-            : cn(
-                "text-ink hover:bg-sand-100 group-data-over/hdr:text-white group-data-over/hdr:hover:bg-white/10",
-                open && "bg-sand-100 group-data-over/hdr:bg-white/15",
-              ),
+          "inline-flex h-11 items-center whitespace-nowrap px-3.5 text-[15px] font-medium underline-offset-[6px] hover:underline",
+          tone === "inverse" ? "text-white" : "text-ink group-data-over/hdr:text-white",
+          open && "underline",
           triggerClassName,
         )}
       >
         {trigger}
-        {chevron && <ChevronDown className={cn("size-4 text-ink-muted transition-transform group-data-over/hdr:text-white/80", open && "rotate-180")} aria-hidden />}
       </button>
       <div
         id={panelId}
         data-panel
         hidden={!open}
         className={cn(
-          "absolute z-50 animate-pop-in rounded-lg border border-line bg-white text-ink shadow-pop",
+          "absolute z-50 animate-pop-in bg-white text-ink shadow-pop",
           side === "top" ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+10px)]",
-          align === "end" ? "right-0" : align === "center" ? "left-1/2 -translate-x-1/2" : "left-0",
+          align === "end" ? "end-0" : align === "center" ? "left-1/2 -translate-x-1/2" : "start-0",
           panelClassName,
         )}
       >

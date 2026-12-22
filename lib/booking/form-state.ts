@@ -15,7 +15,7 @@ export interface TransferFormState {
 }
 
 export interface ExperienceFormState {
-  /** "exp:<id>" or "dst:<id>" */
+  /** "exp:<id>" */
   query: string | null;
   date: ISODate | null;
   party: PartyComposition;
@@ -29,7 +29,7 @@ export interface SearchFormsState {
 }
 
 export const initialSearchState: SearchFormsState = {
-  tab: "transfers",
+  tab: "excursions",
   transfer: {
     pickupId: DEFAULT_PICKUP_ID,
     dropoffId: null,
@@ -45,9 +45,9 @@ export const initialSearchState: SearchFormsState = {
 };
 
 export const PARTY_LIMITS = {
-  transfers: { maxTotal: 16, label: "passengers" },
-  excursions: { maxTotal: 20, label: "travellers" },
-  activities: { maxTotal: 20, label: "participants" },
+  transfers: { maxTotal: 16 },
+  excursions: { maxTotal: 20 },
+  activities: { maxTotal: 20 },
 } as const;
 
 export function partyTotal(p: PartyComposition) {

@@ -1,19 +1,20 @@
 /**
- * Browser → FastAPI calls. They go to the site's own /api/... URLs, which
- * next.config.ts forwards to the API (API_URL), so cookies stay first-party
- * and no CORS setup is needed.
+ * Browser → API calls. The API is part of this site (app/api/...), so
+ * cookies stay first-party and no CORS setup is needed.
  */
 
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** What went wrong, for a message in the visitor's language (lib/i18n/errors.ts). */
+    readonly reason?: string,
   ) {
     super(message);
   }
 }
 
-/** Turns FastAPI error bodies ({detail: "..."} or a validation list) into one readable sentence. */
+/** Turns API error bodies ({detail: "..."} or a validation list) into one readable sentence. */
 export function errorMessage(body: unknown, status: number): string {
   const detail = (body as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string") return detail;
@@ -26,6 +27,13 @@ export function errorMessage(body: unknown, status: number): string {
   if (status === 404) return "The booking service is not available right now.";
   if (status >= 500) return "The server had a problem. Please try again.";
   return `Request failed (${status})`;
+}
+
+/** The `code` of an API error, or the name of the first invalid field. */
+function errorReason(body: unknown): string | undefined {
+  const { code, detail } = (body ?? {}) as { code?: string; detail?: unknown };
+  const loc = Array.isArray(detail) ? (detail[0] as { loc?: (string | number)[] } | undefined)?.loc : undefined;
+  return code ?? (loc && String(loc[loc.length - 1]));
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
@@ -47,6 +55,6 @@ export async function apiFetch<T>(path: string, init: RequestInit & { json?: unk
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(errorMessage(body, res.status), res.status);
+  if (!res.ok) throw new ApiError(errorMessage(body, res.status), res.status, errorReason(body));
   return body as T;
 }

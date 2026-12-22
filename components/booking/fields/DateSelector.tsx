@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarDays, ChevronDown, Clock } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useId } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { useToday } from "@/hooks/useToday";
-import { addDays, compareISODate, formatShortDate, timeSlots } from "@/lib/date";
+import { addDays, compareISODate, timeSlots } from "@/lib/date";
 import type { ISODate, ISOTime } from "@/types/booking";
 import { Calendar } from "./Calendar";
 import { FieldShell } from "./FieldShell";
@@ -34,7 +35,7 @@ interface DateSelectorProps {
 export function DateSelector({
   id,
   label,
-  placeholder = "Add date",
+  placeholder,
   sheetTitle,
   value,
   onChange,
@@ -48,19 +49,19 @@ export function DateSelector({
   align,
   className,
 }: DateSelectorProps) {
+  const { t, shortDate } = useI18n();
   const today = useToday();
   const timeId = useId();
   const minDate = today && min && compareISODate(min, today) > 0 ? min : today;
 
-  const display = value ? `${formatShortDate(value)}${time ? ` · ${time.value}` : ""}` : undefined;
+  const display = value ? `${shortDate(value)}${time ? ` · ${time.value}` : ""}` : undefined;
 
   return (
     <FieldShell
       id={id}
       label={label}
-      icon={CalendarDays}
       value={display}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t.fields.addDate}
       error={error}
       open={open}
       onOpenChange={onOpenChange}
@@ -91,7 +92,6 @@ export function DateSelector({
             <div className="mt-4 flex items-end gap-3 border-t border-line pt-4">
               <div className="min-w-0 flex-1">
                 <label htmlFor={timeId} className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                  <Clock className="size-3.5" aria-hidden />
                   {time.label}
                 </label>
                 <div className="relative">
@@ -99,7 +99,7 @@ export function DateSelector({
                     id={timeId}
                     value={time.value}
                     onChange={(e) => time.onChange(e.target.value)}
-                    className="h-12 w-full appearance-none rounded-md border border-line-strong bg-white pl-3 pr-9 text-base font-semibold tabular-nums text-ink focus:border-ocean-600 focus:outline-none focus:ring-1 focus:ring-ocean-600 md:h-11 md:text-[15px]"
+                    className="h-12 w-full appearance-none rounded-md border border-line-strong bg-white ps-3 pe-9 text-base font-semibold tabular-nums text-ink focus:border-ocean-600 focus:outline-none focus:ring-1 focus:ring-ocean-600 md:h-11 md:text-[15px]"
                   >
                     {SLOTS.map((s) => (
                       <option key={s} value={s}>
@@ -107,7 +107,7 @@ export function DateSelector({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+                  <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
                 </div>
               </div>
               <button
@@ -119,7 +119,7 @@ export function DateSelector({
                 }}
                 className="h-12 shrink-0 rounded-md bg-ocean-700 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-ocean-800 disabled:cursor-not-allowed disabled:bg-sand-200 disabled:text-ink-muted md:h-11"
               >
-                Done
+                {t.fields.done}
               </button>
             </div>
           )}

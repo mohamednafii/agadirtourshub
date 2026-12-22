@@ -1,6 +1,7 @@
 /**
  * Calendar-date helpers working on local YYYY-MM-DD strings, so a traveller's
- * chosen day never shifts because of time zones.
+ * chosen day never shifts because of time zones. Dates are written out by
+ * lib/i18n, in the language of the page.
  */
 
 import type { ISODate } from "@/types/booking";
@@ -49,30 +50,6 @@ export function monthMatrix(year: number, month: number): (ISODate | null)[] {
   while (cells.length % 7 !== 0) cells.push(null);
   return cells;
 }
-
-const LOCALE = "en-GB";
-
-export function formatShortDate(value: ISODate): string {
-  return parseISODate(value).toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" });
-}
-
-export function formatLongDate(value: ISODate): string {
-  return parseISODate(value).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-}
-
-export function formatMonthYear(year: number, month: number): string {
-  return new Date(year, month, 1).toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
-}
-
-export const WEEKDAY_LABELS = [
-  { short: "Mo", long: "Monday" },
-  { short: "Tu", long: "Tuesday" },
-  { short: "We", long: "Wednesday" },
-  { short: "Th", long: "Thursday" },
-  { short: "Fr", long: "Friday" },
-  { short: "Sa", long: "Saturday" },
-  { short: "Su", long: "Sunday" },
-];
 
 /** HH:mm slots across the day. */
 export function timeSlots(stepMinutes = 15): string[] {

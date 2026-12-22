@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   initialSearchState,
   type ExperienceFormState,
@@ -38,7 +39,7 @@ function reducer(state: SearchFormsState, action: Action): SearchFormsState {
 export interface PrefillRequest {
   tab: ServiceTab;
   transfer?: Partial<Pick<TransferFormState, "pickupId" | "dropoffId">>;
-  /** "exp:<id>" or "dst:<id>" */
+  /** "exp:<id>" */
   query?: string;
 }
 
@@ -63,6 +64,7 @@ export function BookingSearchProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialSearchState);
   const [highlightKey, setHighlightKey] = useState(0);
   const router = useRouter();
+  const { href } = useI18n();
 
   const setTab = useCallback((tab: ServiceTab) => dispatch({ type: "tab", tab }), []);
   const updateTransfer = useCallback((patch: Partial<TransferFormState>) => dispatch({ type: "transfer", patch }), []);
@@ -84,9 +86,9 @@ export function BookingSearchProvider({ children }: { children: ReactNode }) {
     } else {
       // Pages without a search panel: the state lives in the root layout, so it
       // survives the navigation to the homepage search.
-      router.push(`/#${SEARCH_ANCHOR_ID}`);
+      router.push(href(`/#${SEARCH_ANCHOR_ID}`));
     }
-  }, [router]);
+  }, [router, href]);
 
   const value = useMemo(
     () => ({ state, setTab, updateTransfer, updateExcursion, updateActivity, swapLocations, prefill, highlightKey }),

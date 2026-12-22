@@ -44,3 +44,6 @@ next-env.d.ts
 # raw client photos and mockups kept locally (processed versions live in public/)
 /*.png
 /*.zip
+
+# photos uploaded locally
+/uploads/

@@ -1,14 +1,14 @@
-import { destinations } from "@/data/destinations";
 import type { Catalog } from "@/lib/catalog";
-import { locations, regions } from "@/data/locations";
+import type { Experience, ImageAsset } from "@/types/catalog";
 
-export type OptionKind = "airport" | "city" | "area" | "attraction" | "destination" | "excursion" | "activity";
+export type OptionKind = "airport" | "city" | "area" | "attraction" | "excursion" | "activity";
 
 export interface SearchOption {
   id: string;
   label: string;
   detail?: string;
   kind: OptionKind;
+  image?: ImageAsset | null;
   /** Extra text matched by the filter but not displayed. */
   keywords?: string;
 }
@@ -19,54 +19,47 @@ export interface SearchOptionGroup {
   options: SearchOption[];
 }
 
-export const locationGroups: SearchOptionGroup[] = regions.map((r) => ({
-  id: r.id,
-  label: r.name,
-  options: locations
-    .filter((l) => l.regionId === r.id)
-    .map((l) => ({
-      id: l.id,
-      label: l.name,
-      detail: l.kind === "airport" ? `Airport · ${l.iata}` : l.detail,
-      kind: l.kind,
-      keywords: `${r.name} ${l.iata ?? ""}`,
-    })),
-}));
+/** "marrakech-city" → "marrakech city": the usual spelling is found in every language. */
+const words = (slug: string) => slug.replace(/-/g, " ");
 
-const destinationOptions: SearchOption[] = destinations.map((d) => ({
-  id: `dst:${d.id}`,
-  label: d.name,
-  detail: d.kicker,
-  kind: "destination",
-}));
-
-export function buildExcursionGroups({ excursions }: Catalog): SearchOptionGroup[] {
-  return [
-    {
-      id: "excursions",
-      label: "Day trips & excursions",
-      options: excursions.map((e) => ({ id: `exp:${e.id}`, label: e.title, detail: e.location, kind: "excursion" })),
-    },
-    { id: "destinations", label: "Destinations", options: destinationOptions },
-  ];
+export function buildLocationGroups({ regions, locations }: Catalog): SearchOptionGroup[] {
+  return regions.map((r) => ({
+    id: r.id,
+    label: r.name,
+    options: locations
+      .filter((l) => l.regionId === r.id)
+      .map((l) => ({
+        id: l.id,
+        label: l.name,
+        detail: l.kind === "airport" ? l.iata : l.detail,
+        kind: l.kind,
+        keywords: `${r.name} ${l.iata ?? ""} ${words(l.id)}`,
+      })),
+  }));
 }
 
-export function buildActivityGroups({ activities }: Catalog): SearchOptionGroup[] {
-  return [
-    {
-      id: "activities",
-      label: "Activities",
-      options: activities.map((e) => ({ id: `exp:${e.id}`, label: e.title, detail: e.location, kind: "activity" })),
-    },
-    { id: "destinations", label: "Destinations", options: destinationOptions },
-  ];
+/** Every option opens a page. Typing a place finds the trips that go there. */
+const option = (e: Experience): SearchOption => ({
+  id: `exp:${e.id}`,
+  label: e.title,
+  image: e.image,
+  keywords: `${e.location} ${words(e.slug)} ${words(e.destinationId)}`,
+  kind: e.type,
+});
+
+export function buildTripGroups(kind: "excursions" | "activities", label: string, catalog: Catalog): SearchOptionGroup[] {
+  return [{ id: kind, label, options: catalog[kind].map(option) }];
 }
 
+/** Accents, and the Arabic letters people type in more than one way, do not matter. */
 const normalise = (s: string) =>
   s
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    .replace(/[\u0300-\u036f\u064b-\u065f]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
 
 /**
  * Filters options by every query term, then ranks them so the option the

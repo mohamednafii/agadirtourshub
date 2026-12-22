@@ -1,43 +1,47 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { staticCatalog, type Catalog } from "./index";
+import { withPages } from "@/data/activity-pages";
+import type { Locale } from "@/config/i18n";
+import { locations, regions } from "@/data/locations";
+import { withEditorialPhotos } from "@/data/photos";
+import { env } from "@/lib/server/env";
+import { loadPublicCatalog } from "@/lib/server/experiences";
+import { staticCatalog, type Catalog, type TripCatalog } from "./index";
+import { localizeCatalog } from "./localize";
 
-/** Base URL of the FastAPI backend, server-side only (e.g. http://localhost:8000). */
-export function apiBaseUrl(): string | null {
-  const url = process.env.API_URL?.trim();
-  return url ? url.replace(/\/$/, "") : null;
+/** The built-in page texts and photos fill whatever the business has not provided yet. */
+const complete = (catalog: TripCatalog): Catalog => ({ ...withEditorialPhotos(withPages(catalog)), regions, locations });
+
+/** The published catalogue, in the language of the page. */
+export async function getCatalog(locale: Locale): Promise<Catalog> {
+  return localizeCatalog(await loadCatalog(), locale);
 }
 
 /**
- * The published catalogue, cached and tagged "catalog". The admin API calls
- * /api/revalidate after every edit, which drops this cache; it also expires
- * on its own after a minute.
+ * The catalogue as written in the admin, read from the MySQL database, cached and tagged
+ * "catalog". Every admin edit drops this cache (refreshCatalog), and it also
+ * expires on its own after a minute as a safety net.
+ *
+ * Without database settings (DB_NAME / DB_USER) the built-in content from
+ * /data is shown; if the database cannot be reached, the same content is
+ * shown and the database is tried again a minute later, so the site never
+ * goes blank.
  */
-export async function getCatalog(): Promise<Catalog> {
+async function loadCatalog(): Promise<Catalog> {
   "use cache";
   cacheTag("catalog");
 
-  const base = apiBaseUrl();
-  if (!base) {
+  if (!env.dbConfigured) {
     cacheLife("max");
-    return staticCatalog;
+    return complete(staticCatalog);
   }
 
   try {
-    const res = await fetch(`${base}/api/public/catalog`, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) as Catalog;
-    if (!Array.isArray(data.excursions) || !Array.isArray(data.activities) || !Array.isArray(data.transfers)) {
-      throw new Error("Unexpected catalogue format");
-    }
-    // The admin's /api/revalidate call refreshes this right away. Re-checking
-    // every minute is a safety net in case that call is missed or loses a race
-    // with a visit that was reading the catalogue at the same moment.
+    const catalog = await loadPublicCatalog();
     cacheLife("minutes");
-    return data;
+    return complete(catalog);
   } catch (err) {
-    console.error(`[catalog] API unreachable (${(err as Error).message}); showing the built-in content.`);
-    // Retry soon instead of keeping the fallback for hours.
+    console.error(`[catalog] database unreachable (${(err as Error).message}); showing the built-in content.`);
     cacheLife("minutes");
-    return staticCatalog;
+    return complete(staticCatalog);
   }
 }

@@ -1,48 +1,50 @@
-import { Mail, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { languageAlternates } from "@/config/i18n";
 import { siteConfig } from "@/config/site";
+import { photos } from "@/data/photos";
+import { getI18n } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/translate";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { whatsappUrl } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Questions about a transfer, an excursion or an activity in Agadir? Send us a message — we reply quickly.",
-  alternates: { canonical: "/contact", languages: languageAlternates("/contact", siteConfig.url) },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getI18n();
+  return pageMetadata(locale, { path: "/contact", title: t.server.meta.contact, description: t.server.meta.contactDescription });
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { t, locale } = await getI18n();
   const { phone, email } = siteConfig.contact;
-  const wa = whatsappUrl("Hello AgadirToursHub, ");
+  const wa = whatsappUrl(t.server.contact.whatsapp);
+  const channel = "underline decoration-1 underline-offset-[6px] hover:decoration-2";
   return (
-    <div className="container-page py-12 md:py-16">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+    <>
+      <div className="gutter grid gap-12 pb-20 pt-10 md:pt-16 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-sun-700">Contact</p>
-          <h1 className="mt-2 text-h2 font-bold md:text-[clamp(2rem,1.4rem+1.6vw,2.75rem)]">How can we help?</h1>
-          <p className="mt-4 max-w-[46ch] text-[17px] leading-7 text-ink-muted">
-            Ask us anything about airport transfers, day trips or activities in and around Agadir. We usually reply within a
-            few hours.
+          <h1 className="type-poster text-[clamp(4rem,9vw,9rem)]">{t.server.contact.title}</h1>
+          <p className="mt-6 max-w-[36ch] text-xl leading-relaxed text-ink-muted">
+            {t.server.contact.text}
           </p>
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-8 space-y-3 text-xl font-medium">
             {wa && (
               <li>
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 font-semibold text-ocean-900 hover:underline">
-                  <MessageCircle className="size-5 text-whatsapp" aria-hidden /> WhatsApp
+                <a href={wa} target="_blank" rel="noopener noreferrer" className={channel}>
+                  WhatsApp
                 </a>
               </li>
             )}
             {phone && (
               <li>
-                <a href={`tel:${phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-3 font-semibold text-ocean-900 hover:underline">
-                  <Phone className="size-5 text-ocean-700" aria-hidden /> {phone}
+                <a href={`tel:${phone.replace(/\s/g, "")}`} className={channel} dir="ltr">
+                  {phone}
                 </a>
               </li>
             )}
             {email && (
               <li>
-                <a href={`mailto:${email}`} className="inline-flex items-center gap-3 font-semibold text-ocean-900 hover:underline">
-                  <Mail className="size-5 text-ocean-700" aria-hidden /> {email}
+                <a href={`mailto:${email}`} className={channel}>
+                  {email}
                 </a>
               </li>
             )}
@@ -50,6 +52,9 @@ export default function ContactPage() {
         </div>
         <ContactForm />
       </div>
-    </div>
+      <div className="relative h-[60svh] min-h-[360px] overflow-hidden bg-ink lg:h-[80svh]">
+        <Image src={photos.road.src} alt={translate(locale, photos.road.alt)} fill sizes="(min-width: 1024px) 115vw, 200vw" className="photo-drift object-cover" />
+      </div>
+    </>
   );
 }

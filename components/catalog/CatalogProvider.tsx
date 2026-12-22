@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { staticCatalog, type Catalog } from "@/lib/catalog";
+import type { Catalog } from "@/lib/catalog";
 
-const CatalogContext = createContext<Catalog>(staticCatalog);
+const CatalogContext = createContext<Catalog | null>(null);
 
 /** Gives client components (menus, search, booking dialog) the catalogue loaded on the server. */
 export function CatalogProvider({ catalog, children }: { catalog: Catalog; children: ReactNode }) {
@@ -11,5 +11,7 @@ export function CatalogProvider({ catalog, children }: { catalog: Catalog; child
 }
 
 export function useCatalog(): Catalog {
-  return useContext(CatalogContext);
+  const catalog = useContext(CatalogContext);
+  if (!catalog) throw new Error("useCatalog must be used inside <CatalogProvider>");
+  return catalog;
 }

@@ -1,37 +1,18 @@
 "use client";
 
-import {
-  Building2,
-  Compass,
-  MapPin,
-  Mountain,
-  Plane,
-  Search,
-  Sparkles,
-  Umbrella,
-  type LucideIcon,
-} from "lucide-react";
-import { useId, useMemo, useState, type ComponentType, type KeyboardEvent } from "react";
-import { filterGroups, findOption, type OptionKind, type SearchOptionGroup } from "@/lib/booking/search-options";
+import { Search } from "lucide-react";
+import Image from "next/image";
+import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { filterGroups, findOption, type SearchOptionGroup } from "@/lib/booking/search-options";
 import { cn } from "@/lib/cn";
 import { FieldShell } from "./FieldShell";
-
-const KIND_ICON: Record<OptionKind, LucideIcon> = {
-  airport: Plane,
-  city: Building2,
-  area: Umbrella,
-  attraction: Mountain,
-  destination: MapPin,
-  excursion: Compass,
-  activity: Sparkles,
-};
 
 interface LocationSelectorProps {
   id: string;
   label: string;
   placeholder: string;
   sheetTitle: string;
-  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   groups: SearchOptionGroup[];
   value: string | null;
   onChange: (id: string) => void;
@@ -42,7 +23,7 @@ interface LocationSelectorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   className?: string;
-  searchPlaceholder?: string;
+  searchPlaceholder: string;
 }
 
 export function LocationSelector({
@@ -50,17 +31,16 @@ export function LocationSelector({
   label,
   placeholder,
   sheetTitle,
-  icon,
   groups,
   value,
   onChange,
   disabledId,
-  disabledReason = "Already selected",
+  disabledReason,
   error,
   open,
   onOpenChange,
   className,
-  searchPlaceholder = "Type a city, area or airport",
+  searchPlaceholder,
 }: LocationSelectorProps) {
   const selected = findOption(groups, value);
 
@@ -68,7 +48,6 @@ export function LocationSelector({
     <FieldShell
       id={id}
       label={label}
-      icon={icon}
       value={selected?.label}
       placeholder={placeholder}
       error={error}
@@ -77,7 +56,7 @@ export function LocationSelector({
       sheetTitle={sheetTitle}
       sheet="full"
       className={className}
-      panelClassName="md:w-[380px]"
+      panelClassName="md:w-[400px]"
     >
       <OptionList
         label={label}
@@ -108,10 +87,11 @@ function OptionList({
   groups: SearchOptionGroup[];
   value: string | null;
   disabledId?: string | null;
-  disabledReason: string;
+  disabledReason?: string;
   searchPlaceholder: string;
   onSelect: (id: string) => void;
 }) {
+  const { t, fill } = useI18n();
   const uid = useId();
   const listId = `${uid}-list`;
   const [query, setQuery] = useState("");
@@ -149,14 +129,14 @@ function OptionList({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-line p-3">
+      <div className="border-b border-line">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+          <Search className="pointer-events-none absolute start-5 top-1/2 size-[18px] -translate-y-1/2 text-ink-muted" aria-hidden />
           <input
             data-autofocus
             type="text"
             role="combobox"
-            aria-label={`Search ${label.toLowerCase()}`}
+            aria-label={fill(t.search.searchIn, { label })}
             aria-expanded="true"
             aria-controls={listId}
             aria-autocomplete="list"
@@ -170,24 +150,23 @@ function OptionList({
               setActive(null);
             }}
             onKeyDown={onKeyDown}
-            className="h-12 w-full rounded-md border border-line-strong bg-sand-50 pl-9 pr-3 text-base text-ink placeholder:text-ink-muted focus:border-ocean-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-ocean-600 md:h-11 md:text-[15px]"
+            className="h-16 w-full bg-white ps-12 pe-5 text-[17px] text-ink placeholder:text-ink-subtle focus:outline-none"
           />
         </div>
       </div>
 
-      <div id={listId} role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1.5 md:max-h-[360px]">
+      <div id={listId} role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin] md:max-h-[400px]">
         {filtered.length === 0 && (
           <p className="px-4 py-8 text-center text-sm text-ink-muted">
-            No matches for “{query}”. Try another spelling, or contact us for routes not listed.
+            {fill(t.search.noMatch, { query })}
           </p>
         )}
         {filtered.map((group) => (
           <div key={group.id} role="group" aria-labelledby={`${uid}-g-${group.id}`} className="py-1">
-            <p id={`${uid}-g-${group.id}`} className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+            <p id={`${uid}-g-${group.id}`} className="px-5 pb-1.5 pt-3 text-[13px] text-ink-muted">
               {group.label}
             </p>
             {group.options.map((o) => {
-              const Icon = KIND_ICON[o.kind];
               const isDisabled = o.id === disabledId;
               const isSelected = o.id === value;
               const isActive = o.id === activeId;
@@ -202,25 +181,20 @@ function OptionList({
                   onPointerDown={(e) => e.preventDefault() /* keep input focus */}
                   onClick={() => !isDisabled && onSelect(o.id)}
                   className={cn(
-                    "mx-1.5 flex min-h-12 items-center gap-3 rounded-md px-2.5 py-2",
+                    "flex min-h-12 items-center gap-4 px-5 py-2",
                     isDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
-                    isActive && !isDisabled && "bg-ocean-50",
+                    isActive && !isDisabled && "bg-sand-100",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-md",
-                      isSelected ? "bg-ocean-700 text-white" : "bg-sand-100 text-ocean-700",
-                    )}
-                  >
-                    <Icon className="size-[18px]" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium text-ink">{o.label}</span>
-                    {(o.detail || isDisabled) && (
-                      <span className="block truncate text-[13px] text-ink-muted">{isDisabled ? disabledReason : o.detail}</span>
-                    )}
-                  </span>
+                  {o.image && (
+                    <span className="relative size-14 shrink-0 overflow-hidden bg-sand-200">
+                      <Image src={o.image.src} alt="" fill sizes="112px" className="object-cover" style={{ objectPosition: o.image.focus }} />
+                    </span>
+                  )}
+                  <span className={cn("min-w-0 flex-1 truncate text-[17px] text-ink", isSelected ? "font-semibold" : "font-medium")}>{o.label}</span>
+                  {(o.detail || isDisabled) && (
+                    <span className="max-w-[45%] shrink-0 truncate text-sm text-ink-muted">{isDisabled ? disabledReason : o.detail}</span>
+                  )}
                 </div>
               );
             })}

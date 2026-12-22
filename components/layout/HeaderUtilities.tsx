@@ -1,9 +1,12 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
-import { Check, Globe, LifeBuoy, Mail, MessageCircle, Phone, UserRound } from "lucide-react";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { currencies } from "@/config/currency";
-import { locales } from "@/config/i18n";
+import { getLocaleDefinition, localePath, locales, splitLocale, type LocaleDefinition } from "@/config/i18n";
 import { siteConfig } from "@/config/site";
 import { setCurrency, useCurrency } from "@/hooks/usePreferences";
 import { track } from "@/lib/analytics";
@@ -11,140 +14,162 @@ import { cn } from "@/lib/cn";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { HeaderPopover } from "./HeaderPopover";
 
-/* ------------------------------------------------------------------ */
-/* Language & currency                                                  */
-/* ------------------------------------------------------------------ */
+const optionCls = "flex min-h-11 w-full items-center justify-between gap-6 px-3 text-start text-[15px] text-ink hover:bg-sand-100";
 
-export function PreferencesPanel({ onDone }: { onDone?: () => void }) {
-  const currency = useCurrency();
+/**
+ * The same page in another language, with the same date and group. A plain
+ * link: the whole document changes (language, reading direction, texts).
+ */
+function LanguageLink({ to, className, children }: { to: LocaleDefinition; className?: string; children: ReactNode }) {
+  const { locale } = useI18n();
+  const { path } = splitLocale(usePathname());
   return (
-    <div className="grid gap-5 p-4 sm:grid-cols-2 sm:gap-6 sm:p-5">
-      <fieldset>
-        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Language</legend>
-        <ul className="space-y-0.5">
-          {locales.map((l) => (
-            <li key={l.code}>
-              <button
-                type="button"
-                disabled={!l.published}
-                aria-current={l.code === siteConfig.defaultLocale ? "true" : undefined}
-                lang={l.hrefLang}
-                dir={l.dir}
-                className={cn(
-                  "flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-[15px]",
-                  l.published ? "font-semibold text-ink hover:bg-sand-100" : "cursor-not-allowed text-ink-muted",
-                )}
-              >
-                <span>{l.nativeName}</span>
-                {l.published ? (
-                  <Check className="size-4 text-ocean-700" aria-hidden />
-                ) : (
-                  <span dir="ltr" lang="en" className="text-xs font-medium text-ink-muted">
-                    Coming soon
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-      <fieldset>
-        <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Currency</legend>
-        <ul className="space-y-0.5">
-          {currencies.map((c) => {
-            const active = c.code === currency;
-            return (
-              <li key={c.code}>
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setCurrency(c.code);
-                    onDone?.();
-                  }}
-                  className={cn(
-                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-[15px] hover:bg-sand-100",
-                    active ? "font-semibold text-ink" : "text-ink",
-                  )}
-                >
-                  <span>
-                    <span className="inline-block w-10 font-semibold">{c.code}</span>
-                    <span className="text-[13px] text-ink-muted">{c.name}</span>
-                  </span>
-                  {active && <Check className="size-4 text-ocean-700" aria-hidden />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-3 px-1 text-xs leading-5 text-ink-muted">Prices are charged in MAD. Other currencies are shown as an estimate.</p>
-      </fieldset>
-    </div>
+    <a
+      href={localePath(to.code, path)}
+      hrefLang={to.hrefLang}
+      lang={to.hrefLang}
+      aria-current={to.code === locale ? "true" : undefined}
+      onClick={(e) => {
+        e.currentTarget.search = window.location.search;
+        e.currentTarget.hash = window.location.hash;
+        track({ name: "select_content", params: { content_type: "language", content_id: to.code } });
+      }}
+      className={className}
+    >
+      {children}
+    </a>
   );
 }
 
-export function PreferencesMenu({
-  side = "bottom",
-  align = "end",
-  tone = "default",
-}: {
-  side?: "bottom" | "top";
-  align?: "start" | "end";
-  tone?: "default" | "inverse";
-}) {
+function LanguageList() {
+  const { locale, t } = useI18n();
+  return (
+    <ul aria-label={t.nav.language}>
+      {locales.map((l) => (
+        <li key={l.code}>
+          <LanguageLink to={l} className={cn(optionCls, l.code === locale && "font-semibold")}>
+            {l.nativeName}
+            {l.code === locale && <Check className="size-4" aria-hidden />}
+          </LanguageLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CurrencyList({ onDone }: { onDone?: () => void }) {
+  const { t } = useI18n();
   const currency = useCurrency();
-  const inverse = tone === "inverse";
+  return (
+    <>
+      <ul aria-label={t.nav.currency}>
+        {currencies.map((c) => {
+          const active = c.code === currency;
+          return (
+            <li key={c.code}>
+              <button
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setCurrency(c.code);
+                  onDone?.();
+                }}
+                className={cn(optionCls, active && "font-semibold")}
+              >
+                <span>
+                  <span className="inline-block w-12">{c.code}</span>
+                  <span className="font-normal text-ink-muted">{t.currencies[c.code]}</span>
+                </span>
+                {active && <Check className="size-4" aria-hidden />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="px-3 pb-1 pt-3 text-[13px] leading-5 text-ink-muted">{t.nav.currencyNote}</p>
+    </>
+  );
+}
+
+/** Language, then currency. */
+export function PreferencesPanel({ onDone }: { onDone?: () => void }) {
+  return (
+    <>
+      <div className="mb-2 border-b border-line pb-2">
+        <LanguageList />
+      </div>
+      <CurrencyList onDone={onDone} />
+    </>
+  );
+}
+
+/** Desktop header: "FR · MAD". */
+export function PreferencesMenu() {
+  const { t, fill, locale } = useI18n();
+  const currency = useCurrency();
+  const { nativeName } = getLocaleDefinition(locale);
   return (
     <HeaderPopover
-      align={align}
-      side={side}
-      chevron={false}
-      triggerLabel={`Language and currency: English, ${currency}`}
-      tone={tone}
-      trigger={
-        <>
-          <Globe className={cn("size-[18px]", inverse ? "text-white/70" : "text-ink-muted group-data-over/hdr:text-white/85")} aria-hidden />
-          <span className="text-sm font-semibold">{inverse ? "English" : "EN"}</span>
-          <span className={cn("h-4 w-px", inverse ? "bg-white/30" : "bg-line-strong group-data-over/hdr:bg-white/35")} aria-hidden />
-          <span className="text-sm font-semibold">{currency}</span>
-        </>
-      }
-      panelClassName="w-[min(480px,calc(100vw-2rem))]"
+      align="end"
+      triggerLabel={fill(t.nav.preferences, { language: nativeName, currency })}
+      trigger={`${locale.toUpperCase()} · ${currency}`}
+      panelClassName="w-[300px] p-2"
     >
       {(close) => <PreferencesPanel onDone={close} />}
     </HeaderPopover>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Help & support                                                       */
-/* ------------------------------------------------------------------ */
-
-export function SupportLinks({
-  onNavigate,
-  context,
-  includeFaq = true,
-}: {
-  onNavigate?: () => void;
-  context: string;
-  includeFaq?: boolean;
-}) {
-  const wa = whatsappUrl();
-  const { email, phone, supportHours } = siteConfig.contact;
-  const item = "flex min-h-12 items-center gap-3 rounded-md px-3 py-2 text-[15px] text-ink hover:bg-sand-100";
+/** Phone header: the language is one tap away, next to the menu. */
+export function LanguageMenu() {
+  const { t, locale } = useI18n();
   return (
-    <ul className="space-y-0.5">
-      {includeFaq && (
-        <li>
-          <Link href="/#faq" onClick={onNavigate} className={item}>
-            <LifeBuoy className="size-5 text-ocean-700" aria-hidden />
-            <span>
-              <span className="block font-medium">Help centre & FAQ</span>
-              <span className="block text-[13px] text-ink-muted">Booking, payments, luggage and more</span>
-            </span>
-          </Link>
+    <HeaderPopover
+      align="end"
+      triggerLabel={`${t.nav.language}: ${getLocaleDefinition(locale).nativeName}`}
+      trigger={locale.toUpperCase()}
+      triggerClassName="min-w-11 justify-center px-2"
+      panelClassName="w-[200px] p-2"
+    >
+      {() => <LanguageList />}
+    </HeaderPopover>
+  );
+}
+
+export function CurrencyMenu({ side }: { side?: "bottom" | "top" }) {
+  const { t } = useI18n();
+  const currency = useCurrency();
+  return (
+    <HeaderPopover align="end" side={side} triggerLabel={`${t.nav.currency}: ${currency}`} trigger={currency} panelClassName="w-[300px] p-2">
+      {(close) => <CurrencyList onDone={close} />}
+    </HeaderPopover>
+  );
+}
+
+/** Footer: every language by name, always visible. */
+export function LanguageLinks({ className }: { className?: string }) {
+  const { locale, t } = useI18n();
+  return (
+    <ul aria-label={t.nav.language} className="flex flex-wrap gap-x-5">
+      {locales.map((l) => (
+        <li key={l.code}>
+          <LanguageLink to={l} className={cn("inline-flex min-h-11 items-center", className, l.code === locale && "text-ink underline")}>
+            {l.nativeName}
+          </LanguageLink>
         </li>
-      )}
+      ))}
+    </ul>
+  );
+}
+
+/** Contact channels as plain links; only the configured ones are shown. */
+export function ContactLinks({ context, className, onNavigate }: { context: string; className?: string; onNavigate?: () => void }) {
+  const { t, href } = useI18n();
+  const wa = whatsappUrl();
+  const { email, phone } = siteConfig.contact;
+  const cls = "underline-offset-[6px] hover:underline";
+  return (
+    <ul className={className}>
       {wa && (
         <li>
           <a
@@ -155,91 +180,31 @@ export function SupportLinks({
               track({ name: "contact_support", params: { channel: "whatsapp", context } });
               onNavigate?.();
             }}
-            className={item}
+            className={cls}
           >
-            <MessageCircle className="size-5 text-[#128C4B]" aria-hidden />
-            <span>
-              <span className="block font-medium">Chat on WhatsApp</span>
-              <span className="block text-[13px] text-ink-muted">Support {supportHours}</span>
-            </span>
+            WhatsApp
           </a>
         </li>
       )}
       {phone && (
         <li>
-          <a href={`tel:${phone.replace(/\s/g, "")}`} className={item} onClick={onNavigate}>
-            <Phone className="size-5 text-ocean-700" aria-hidden />
-            <span className="font-medium">{phone}</span>
+          <a href={`tel:${phone.replace(/\s/g, "")}`} onClick={onNavigate} className={cls} dir="ltr">
+            {phone}
           </a>
         </li>
       )}
       {email && (
         <li>
-          <a href={`mailto:${email}`} className={item} onClick={onNavigate}>
-            <Mail className="size-5 text-ocean-700" aria-hidden />
-            <span className="font-medium">{email}</span>
+          <a href={`mailto:${email}`} onClick={onNavigate} className={cls}>
+            {email}
           </a>
         </li>
       )}
+      <li>
+        <Link href={href("/contact")} onClick={onNavigate} className={cls}>
+          {t.nav.contact}
+        </Link>
+      </li>
     </ul>
-  );
-}
-
-export function HelpMenu() {
-  return (
-    <HeaderPopover
-      align="end"
-      chevron={false}
-      triggerLabel="Help and support"
-      trigger={
-        <>
-          <LifeBuoy className="size-[18px] text-ink-muted group-data-over/hdr:text-white/85" aria-hidden />
-          <span className="hidden text-sm font-semibold 2xl:inline">Help</span>
-        </>
-      }
-      panelClassName="w-[320px] p-2"
-    >
-      {(close) => <SupportLinks onNavigate={close} context="header_help" />}
-    </HeaderPopover>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* My bookings (entry point for the future account area)                */
-/* ------------------------------------------------------------------ */
-
-export function MyBookingsPanel() {
-  return (
-    <div className="p-5">
-      <p className="font-display text-base font-semibold text-ocean-900">Manage your bookings</p>
-      <p className="mt-1.5 text-sm leading-6 text-ink-muted">
-        Online booking management is coming soon. You’ll be able to view, change and cancel your trips here.
-      </p>
-      <p className="mt-4 text-sm font-semibold text-ink">Need help with a booking now?</p>
-      <div className="-mx-2 mt-1">
-        <SupportLinks context="my_bookings" />
-      </div>
-    </div>
-  );
-}
-
-export function MyBookingsMenu() {
-  // TODO(backend): when siteConfig.features.myBookings is enabled, link to the account area instead.
-  return (
-    <HeaderPopover
-      align="end"
-      chevron={false}
-      triggerLabel="My bookings"
-      trigger={
-        <>
-          <UserRound className="size-[18px]" aria-hidden />
-          <span className="text-sm font-semibold">My bookings</span>
-        </>
-      }
-      triggerClassName="border border-line-strong px-3.5 hover:border-ocean-600 hover:bg-ocean-50 group-data-over/hdr:border-white/45 group-data-over/hdr:hover:border-white group-data-over/hdr:hover:bg-white/10"
-      panelClassName="w-[340px]"
-    >
-      {() => <MyBookingsPanel />}
-    </HeaderPopover>
   );
 }
