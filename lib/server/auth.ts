@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from "node:crypto";
+import { argon2Verify } from "hash-wasm";
 import type { NextRequest } from "next/server";
 import { queryOne } from "./db";
 import { env } from "./env";
@@ -36,6 +37,8 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  // Accounts created before the scrypt format (first version online) are Argon2id.
+  if (stored.startsWith("$argon2id$")) return argon2Verify({ password, hash: stored }).catch(() => false);
   const parts = stored.split("$");
   if (parts.length !== 6 || parts[0] !== "scrypt") return false;
   const [N, r, p] = parts.slice(1, 4).map(Number);

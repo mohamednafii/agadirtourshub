@@ -5,7 +5,7 @@ and southern Morocco, in English, French, Spanish and Arabic. One Next.js app ho
 the contact form and a single-admin dashboard at `/admin`. Data lives in MySQL
 (Hostinger). There is no online payment: the admin confirms each request.
 
-**Stack:** Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript ·
+**Stack:** Next.js 16 (App Router, Cache Components; built with Webpack, Hostinger cannot load Turbopack) · React 19 · TypeScript ·
 Tailwind CSS v4 · MySQL (`mysql2`) · `zod` · `sharp` · `nodemailer` · lucide-react.
 
 **Deploying:** see [docs/DEPLOIEMENT-HOSTINGER.md](docs/DEPLOIEMENT-HOSTINGER.md)

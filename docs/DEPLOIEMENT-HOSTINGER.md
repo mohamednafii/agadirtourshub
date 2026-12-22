@@ -39,7 +39,8 @@ depuis l'admin doivent donc être rangées **en dehors** de ce dossier.
    - Framework : **Next.js**
    - Version de Node : **22.x** ou **24.x**
    - Gestionnaire de paquets : **npm**
-   - Commande de build : `npm run build`
+   - Commande de build : `npm run build`. Elle utilise Webpack (`next build --webpack`) :
+     le serveur Hostinger ne peut pas charger Turbopack (GLIBC trop ancienne). Ne retirez pas cette option.
 5. **Variables d'environnement** : ajoutez celles de l'étape 4 (bouton **Modifier**,
    ou **Importer .env**).
 6. **Déployer**.
