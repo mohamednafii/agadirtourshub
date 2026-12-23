@@ -51,7 +51,12 @@ export function MobileNav() {
           <nav aria-label={t.nav.mobile} className="gutter min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
             {menus.map((menu) => (
               <section key={menu.id} className="mb-10">
-                <h2 className="type-heading mb-4">{menu.label}</h2>
+                <div className="mb-4 flex items-baseline justify-between gap-4">
+                  <h2 className="type-heading">{menu.label}</h2>
+                  <Link href={href(menu.all.href)} onClick={close} className="inline-flex min-h-11 items-center text-[15px] font-medium underline decoration-1 underline-offset-[6px]">
+                    {menu.all.label}
+                  </Link>
+                </div>
                 <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 scrollbar-none md:-mx-8 md:px-8">
                   {menu.items.map((item) => (
                     <li key={item.id} className="w-[132px] shrink-0">

@@ -23,6 +23,8 @@ export const en = {
     activities: "Activities",
     transfers: "Transfers",
     contact: "Contact",
+    allExcursions: "All day trips",
+    allActivities: "All activities",
     privacy: "Privacy",
     terms: "Terms",
     credits: "Photo credits",
@@ -44,10 +46,13 @@ export const en = {
   },
 
   home: {
-    kicker: "Day trips, activities and private transfers",
+    /** First line of the page title (h1): what people search for. */
+    kicker: "Excursions, activities and airport transfers",
     title: "Beyond Agadir",
+    excursionsTitle: "Day trips from Agadir",
+    activitiesTitle: "Things to do in Agadir",
     activitiesLabel: "Activities around Agadir",
-    transfersTitle: "Private transfers",
+    transfersTitle: "Airport and private transfers",
     anotherRoute: "Another route",
     vehicles: "Our vehicles",
     seats: "{min}–{max} passengers",
@@ -268,20 +273,111 @@ export const en = {
   server: {
     meta: {
       tagline: "Explore Agadir & Beyond",
-      title: "Agadir Airport Transfers, Excursions & Activities | AgadirToursHub",
+      title: "Agadir Excursions, Activities & Airport Transfers | AgadirToursHub",
       description:
-        "Book private airport transfers, day trips and activities in Agadir, Taghazout and across Morocco. Clear prices per vehicle and local drivers and guides.",
+        "Excursions from Agadir, quad biking, camel rides, surf lessons and private airport transfers to Agadir and Taghazout. Clear prices, local drivers and guides.",
       keywords: ["Agadir airport transfer", "private transfers in Agadir", "Agadir private driver", "excursions from Agadir", "things to do in Agadir", "Taghazout transfer"],
       home: "Home",
       excursion: "{title} from Agadir",
       activity: "{title} in {place}",
       transfer: "{from} to {to} private transfer",
       transferDescription: "Private van and driver from {from} to {to}. One price per vehicle, door to door.",
+      /** Routes with a price of their own. */
+      listedTransfer: "{from} to {to}: Private Transfer & Price",
+      listedTransferDescription: "Private van with driver from {from} to {to}, door to door. {km} km, about {time}. {price}, not per person.",
       contact: "Contact us",
       contactDescription: "Questions about a transfer, an excursion or an activity in Agadir? Send us a message — we reply quickly.",
       credits: "Photo credits",
       creditsDescription: "Photographers and licences of the photos used on this website.",
       notFound: "Page not found",
+    },
+    /**
+     * The three pages people find first on Google: /excursions, /activities and /transfers.
+     * The questions are real searches. Values between braces come from the catalogue; a
+     * question whose route or prices are missing there is left out (components/hub).
+     */
+    hubs: {
+      priceFrom: "{title} from {price}",
+      excursions: {
+        title: "Agadir Excursions & Private Day Trips",
+        description: "Excursions from Agadir with hotel pickup: Paradise Valley, a day in Essaouira, the Timlalin dunes at sunset and an Agadir city tour. Clear prices.",
+        heading: "Excursions from Agadir",
+        intro: "Rock pools in Paradise Valley, dunes at sunset, or a whole day in Essaouira. A driver picks you up at your hotel in Agadir or Taghazout.",
+        faq: {
+          best: {
+            q: "What are the best day trips from Agadir?",
+            a: "Paradise Valley for a swim between the palms, Essaouira for its medina and blue fishing boats, the Timlalin dunes for the sunset. Short of time? The Agadir city tour takes half a day.",
+          },
+          paradise: {
+            q: "How far is Paradise Valley from Agadir?",
+            a: "About an hour by road, in the foothills of the High Atlas. There is no entrance ticket. A rocky path leads down to the pools, so bring shoes with a good grip. The water level depends on the season.",
+          },
+          essaouira: {
+            q: "Can you visit Essaouira from Agadir in one day?",
+            a: "Yes, it takes a full day. Essaouira is {km} km away, about {time} each way, which leaves time for the medina, the ramparts and the port.",
+          },
+          marrakech: {
+            q: "Is a day trip from Agadir to Marrakech possible?",
+            a: "It is, but it is a long one: {km} km and about {time} each way. Staying a night makes it easier. We drive you there, and back if you like, in a private van.",
+          },
+          pickup: {
+            q: "Do you pick us up at our hotel?",
+            a: "Yes, in Agadir and in Taghazout. Give us the name of your hotel when you send your request.",
+          },
+        },
+      },
+      activities: {
+        title: "Things to Do in Agadir: Quad, Camel, Surf & Dunes",
+        description: "What to do in Agadir: quad biking in the dunes, a camel ride at sunset, horse riding on the beach, surf lessons in Taghazout and sandboarding. See the prices.",
+        heading: "Things to do in Agadir",
+        intro: "Dunes, beach and Atlantic waves. Pick one for the morning, another for the sunset.",
+        faq: {
+          price: {
+            q: "How much do activities in Agadir cost?",
+            a: "{prices}. Children may pay less: tell us their ages when you book.",
+          },
+          dunes: {
+            q: "Where are the dunes near Agadir?",
+            a: "At Timlalin, also written Timlaline: golden sand above the ocean, near the village of Tamri, north of Taghazout. Quads, camels and sandboards share the same dunes.",
+          },
+          winter: {
+            q: "What is there to do in Agadir in winter?",
+            a: "Almost everything. In December, January and February the afternoons stay around 20 °C: good weather for quads, camels and a walk in Paradise Valley. October to April is also the main surf season in Taghazout.",
+          },
+          surf: {
+            q: "Can beginners learn to surf in Taghazout?",
+            a: "Yes. The lesson starts on the sand, then the instructor stays next to you in the water. Board and wetsuit are included. You only need to be able to swim.",
+          },
+          children: {
+            q: "What can you do in Agadir with children?",
+            a: "The camel ride, the beach and Crocoparc, which is part of our city tour. Give us the children’s ages: we confirm the limits and prices for each activity.",
+          },
+        },
+      },
+      transfers: {
+        title: "Agadir Airport Transfers: Private Van & Prices",
+        description: "Private transfer from Agadir Airport (AGA) to your hotel in Agadir or Taghazout, and on to Essaouira or Marrakech. One price per vehicle, door to door.",
+        heading: "Agadir airport transfers",
+        intro: "From Agadir Al Massira Airport to the door of your hotel. One price for the van, however many of you travel.",
+        faq: {
+          taghazout: {
+            q: "How much is a taxi from Agadir Airport to Taghazout?",
+            a: "With us, a private van with its driver costs from {price} per vehicle, not per person. The drive is {km} km, about {time}.",
+          },
+          agadir: {
+            q: "How much is a transfer from Agadir Airport to the city?",
+            a: "From {price} per vehicle, to the door of your hotel in Agadir. It is {km} km, about {time}.",
+          },
+          train: {
+            q: "Is there a train from Agadir to Marrakech?",
+            a: "Not yet: the railway stops in Marrakech. By road it is {km} km, about {time}. Our private van takes you door to door, from {price} per vehicle.",
+          },
+          places: {
+            q: "Which towns do you serve?",
+            a: "Agadir, Tamraght, Taghazout, Imsouane, Paradise Valley, Taroudant, Tiznit, Mirleft, Sidi Ifni, Essaouira and Marrakech, with both airports: Agadir Al Massira and Marrakech Menara.",
+          },
+        },
+      },
     },
     contact: {
       title: "Say hello",

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { InlinePrice } from "@/components/ui/Price";
 import { TripStage } from "@/components/cards/TripStage";
 import { photos } from "@/data/photos";
@@ -18,7 +19,7 @@ import type { TripSubject } from "./subject";
  */
 export async function ExperiencePage({ experience: e, others }: { experience: DetailedExperience; others: Experience[] }) {
   const i18n = await getI18n();
-  const { t, duration } = i18n;
+  const { t, duration, href } = i18n;
   const d = e.details;
   const excursion = e.type === "excursion";
   const subject: TripSubject = { kind: e.type, id: e.id, title: e.title, pricing: e.pricing };
@@ -63,7 +64,7 @@ export async function ExperiencePage({ experience: e, others }: { experience: De
       {others.length > 0 && (
         <section aria-labelledby="more-title">
           <h2 id="more-title" className="type-title gutter mb-8 md:mb-12">
-            {more}
+            <Link href={href(excursion ? "/excursions" : "/activities")}>{more}</Link>
           </h2>
           <TripStage trips={others.slice(0, 4)} listName={excursion ? "More day trips" : "More activities"} />
         </section>

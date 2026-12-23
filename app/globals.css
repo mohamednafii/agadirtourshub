@@ -170,7 +170,7 @@
 
     --color-ink: #111111;
     --color-ink-muted: #626262;
-    --color-ink-subtle: #8c8c8c;
+    --color-ink-subtle: #757575; /* 4.6:1 on white */
     --color-ocean-50: #f4f4f4;
     --color-ocean-600: #111111;
     --color-ocean-700: #111111;
@@ -209,7 +209,7 @@
   /* Arabic letters are joined and carry marks above and below: never spaced
      or squeezed like the Latin titles. */
   .site:lang(ar), .site:lang(ar) * { letter-spacing: 0 !important; }
-  .site:lang(ar) :is(h1, h2, h3) { line-height: 1.25 !important; }
+  .site:lang(ar) :is(h1, h2, h3), .site:lang(ar) .type-poster { line-height: 1.25 !important; }
 }
 
 /* Large condensed titles: place names set like a poster. */

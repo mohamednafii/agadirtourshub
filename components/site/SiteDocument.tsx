@@ -6,6 +6,7 @@ import { Analytics } from "@/components/layout/Analytics";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { defaultLocale, getLocaleDefinition } from "@/config/i18n";
+import { clientCatalog } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog/server";
 import { clientDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
@@ -32,7 +33,7 @@ export async function SiteDocument({ children }: { children: ReactNode }) {
       <body className="min-h-dvh">
         <div className="site min-h-dvh" style={siteFonts}>
           <I18nProvider locale={locale} t={clientDictionary(locale)}>
-            <CatalogProvider catalog={catalog}>
+            <CatalogProvider catalog={clientCatalog(catalog)}>
               <BookingSearchProvider>
                 <Header />
                 <main id="main">{children}</main>

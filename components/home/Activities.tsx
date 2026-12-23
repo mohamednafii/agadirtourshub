@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { ExperienceCard } from "@/components/cards/ExperienceCard";
 import { Carousel } from "@/components/ui/Carousel";
 import { getCatalog } from "@/lib/catalog/server";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function Activities() {
-  const { t, locale } = await getI18n();
+  const { t, locale, href } = await getI18n();
   const { activities } = await getCatalog(locale);
   if (!activities.length) return null;
   return (
@@ -13,7 +14,7 @@ export async function Activities() {
         label={t.home.activitiesLabel}
         title={
           <h2 id="activities-title" className="type-title">
-            {t.nav.activities}
+            <Link href={href("/activities")}>{t.home.activitiesTitle}</Link>
           </h2>
         }
       >

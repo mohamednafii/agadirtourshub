@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TransferPage } from "@/components/trip/TransferPage";
+import { transferPhoto } from "@/data/photos";
 import { resolveTransfer } from "@/lib/booking/transfer-route";
 import { getCatalog } from "@/lib/catalog/server";
 import { getI18n, getLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/translate";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
@@ -22,14 +24,20 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/transfers/[route]">): Promise<Metadata> {
   const { route } = await params;
-  const { t, fill, locale } = await getI18n();
+  const { t, fill, locale, minutes, priceText } = await getI18n();
   const { meta } = t.server;
   const r = resolveTransfer(await getCatalog(locale), route);
   if (!r) return { title: meta.notFound };
+  const { listed } = r;
+  const ends = { from: r.fromLabel, to: r.toLabel };
+  const detailed = r.canonical && listed && listed.distanceKm && listed.duration.minMinutes && listed.pricing.amount > 0 && listed.pricing.basis === "per_vehicle";
   return pageMetadata(locale, {
     path: `/transfers/${route}`,
-    title: fill(meta.transfer, { from: r.fromLabel, to: r.toLabel }),
-    description: fill(meta.transferDescription, { from: r.from.name, to: r.to.name }),
+    title: fill(r.canonical ? meta.listedTransfer : meta.transfer, ends),
+    description: detailed
+      ? fill(meta.listedTransferDescription, { ...ends, km: listed.distanceKm, time: minutes(listed.duration.minMinutes), price: priceText(listed.pricing) })
+      : fill(meta.transferDescription, { from: r.from.name, to: r.to.name }),
+    image: { ...transferPhoto(r.to.id), alt: translate(locale, transferPhoto(r.to.id).alt) },
     // Only the listed routes are landing pages; the other pairs are search results.
     index: r.canonical,
   });

@@ -16,6 +16,8 @@ export const es: Dictionary = {
     activities: "Actividades",
     transfers: "Traslados",
     contact: "Contacto",
+    allExcursions: "Todas las excursiones",
+    allActivities: "Todas las actividades",
     privacy: "Privacidad",
     terms: "Condiciones",
     credits: "Créditos de las fotos",
@@ -39,8 +41,10 @@ export const es: Dictionary = {
   home: {
     kicker: "Excursiones, actividades y traslados",
     title: "Más allá de Agadir",
+    excursionsTitle: "Excursiones desde Agadir",
+    activitiesTitle: "Qué hacer en Agadir",
     activitiesLabel: "Actividades cerca de Agadir",
-    transfersTitle: "Traslados privados",
+    transfersTitle: "Traslados aeropuerto y privados",
     anotherRoute: "Otro trayecto",
     vehicles: "Nuestros vehículos",
     seats: "{min} a {max} pasajeros",
@@ -260,20 +264,105 @@ export const es: Dictionary = {
   server: {
     meta: {
       tagline: "Descubre Agadir y más allá",
-      title: "Traslados al aeropuerto, excursiones y actividades en Agadir | AgadirToursHub",
+      title: "Excursiones desde Agadir, actividades y traslados | AgadirToursHub",
       description:
-        "Reserva traslados privados, excursiones y actividades en Agadir, Taghazout y todo Marruecos. Precios claros por vehículo, conductores y guías locales.",
+        "Excursiones desde Agadir, quad, paseo en camello, clases de surf y traslado del aeropuerto a Agadir y Taghazout. Precios claros, conductores y guías locales.",
       keywords: ["traslado aeropuerto Agadir", "traslados privados Agadir", "conductor privado Agadir", "excursiones desde Agadir", "qué hacer en Agadir", "traslado Taghazout"],
       home: "Inicio",
       excursion: "{title} desde Agadir",
       activity: "{title}, {place}",
       transfer: "Traslado privado {from} – {to}",
       transferDescription: "Furgoneta privada con conductor: {from} – {to}. Un precio por vehículo, de puerta a puerta.",
+      listedTransfer: "{from} – {to}: traslado privado y precio",
+      listedTransferDescription: "Furgoneta privada con conductor, {from} – {to}, de puerta a puerta. {km} km, unos {time}. {price}, no por persona.",
       contact: "Contacto",
       contactDescription: "¿Tienes dudas sobre un traslado, una excursión o una actividad en Agadir? Escríbenos, respondemos rápido.",
       credits: "Créditos de las fotos",
       creditsDescription: "Fotógrafos y licencias de las fotos de este sitio web.",
       notFound: "Página no encontrada",
+    },
+    hubs: {
+      priceFrom: "{title} desde {price}",
+      excursions: {
+        title: "Excursiones desde Agadir: Paradise Valley y Essaouira",
+        description: "Excursiones desde Agadir con recogida en el hotel: Paradise Valley, un día en Essaouira, las dunas de Timlaline al atardecer y visita de Agadir. Precios claros.",
+        heading: "Excursiones desde Agadir",
+        intro: "Las pozas naturales de Paradise Valley, las dunas al atardecer o un día entero en Essaouira. Un conductor te recoge en tu hotel de Agadir o Taghazout.",
+        faq: {
+          best: {
+            q: "¿Qué excursiones hacer desde Agadir?",
+            a: "Paradise Valley para bañarte entre palmeras, Essaouira por su medina y sus barcas azules, y las dunas de Timlaline para ver el atardecer. ¿Tienes poco tiempo? La visita de Agadir dura medio día.",
+          },
+          paradise: {
+            q: "¿A qué distancia está Paradise Valley de Agadir?",
+            a: "A una hora por carretera, más o menos, al pie del Alto Atlas. No hay que pagar entrada. Un sendero de rocas baja hasta las pozas: lleva calzado que agarre bien. El nivel del agua depende de la temporada.",
+          },
+          essaouira: {
+            q: "¿Se puede visitar Essaouira desde Agadir en un día?",
+            a: "Sí, hace falta el día entero. Essaouira está a {km} km, unas {time} por trayecto, y queda tiempo para la medina, las murallas y el puerto.",
+          },
+          marrakech: {
+            q: "¿Se puede ir de Agadir a Marrakech en un día?",
+            a: "Sí, pero el día es largo: {km} km y unas {time} por trayecto. Es más cómodo si duermes allí una noche. Te llevamos, y te traemos de vuelta si quieres, en furgoneta privada.",
+          },
+          pickup: {
+            q: "¿Nos recogéis en el hotel?",
+            a: "Sí, en Agadir y en Taghazout. Escribe el nombre de tu hotel en la solicitud.",
+          },
+        },
+      },
+      activities: {
+        title: "Qué hacer en Agadir: quad, camello, surf y dunas",
+        description: "Qué hacer en Agadir: quad por las dunas, paseo en camello al atardecer, caballo por la playa, clases de surf en Taghazout y sandboard. Consulta los precios.",
+        heading: "Qué hacer en Agadir",
+        intro: "Dunas, playa y olas del Atlántico. Elige una actividad para la mañana y otra para el atardecer.",
+        faq: {
+          price: {
+            q: "¿Cuánto cuestan las actividades en Agadir?",
+            a: "{prices}. Los niños a veces pagan menos: dinos su edad al reservar.",
+          },
+          dunes: {
+            q: "¿Dónde están las dunas cerca de Agadir?",
+            a: "En Timlaline, también escrito Timlalin: arena dorada sobre el océano, cerca del pueblo de Tamri, al norte de Taghazout. Quads, camellos y tablas de sandboard comparten las mismas dunas.",
+          },
+          winter: {
+            q: "¿Qué hacer en Agadir en invierno?",
+            a: "Casi todo. En diciembre, enero y febrero las tardes rondan los 20 °C: buen tiempo para el quad, el camello y una caminata por Paradise Valley. De octubre a abril es además la mejor temporada de surf en Taghazout.",
+          },
+          surf: {
+            q: "¿Se puede aprender a surfear en Taghazout desde cero?",
+            a: "Sí. La clase empieza en la arena y después el instructor se queda a tu lado en el agua. La tabla y el neopreno están incluidos. Solo tienes que saber nadar.",
+          },
+          children: {
+            q: "¿Qué hacer en Agadir con niños?",
+            a: "El paseo en camello, la playa y Crocoparc, que forma parte de nuestra visita de Agadir. Dinos la edad de los niños: confirmamos los límites y los precios de cada actividad.",
+          },
+        },
+      },
+      transfers: {
+        title: "Traslado aeropuerto de Agadir: precios y conductor",
+        description: "Traslado privado del aeropuerto de Agadir (AGA) a tu hotel en Agadir o Taghazout, y también a Essaouira o Marrakech. Un precio por vehículo, puerta a puerta.",
+        heading: "Traslados aeropuerto de Agadir",
+        intro: "Del aeropuerto Agadir Al Massira a la puerta de tu hotel. Un solo precio por la furgoneta, seáis cuantos seáis.",
+        faq: {
+          taghazout: {
+            q: "¿Cuánto cuesta un taxi del aeropuerto de Agadir a Taghazout?",
+            a: "Con nosotros, una furgoneta privada con conductor cuesta desde {price} por vehículo, no por persona. Son {km} km, unos {time}.",
+          },
+          agadir: {
+            q: "¿Cuánto cuesta el traslado del aeropuerto al centro de Agadir?",
+            a: "Desde {price} por vehículo, hasta la puerta de tu hotel en Agadir. Son {km} km, unos {time}.",
+          },
+          train: {
+            q: "¿Hay tren de Agadir a Marrakech?",
+            a: "Todavía no: la línea termina en Marrakech. Por carretera son {km} km, unas {time}. Nuestra furgoneta privada te lleva de puerta a puerta, desde {price} por vehículo.",
+          },
+          places: {
+            q: "¿A qué ciudades vais?",
+            a: "Agadir, Tamraght, Taghazout, Imsouane, Paradise Valley, Tarudant, Tiznit, Mirleft, Sidi Ifni, Essaouira y Marrakech, con los dos aeropuertos: Agadir Al Massira y Marrakech Menara.",
+          },
+        },
+      },
     },
     contact: {
       title: "Escríbenos",

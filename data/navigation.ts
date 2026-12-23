@@ -13,6 +13,8 @@ export interface NavLinkItem {
 export interface NavMenu {
   id: string;
   label: string;
+  /** The page that lists them all. */
+  all: { label: string; href: string };
   items: NavLinkItem[];
 }
 
@@ -21,12 +23,12 @@ const item = (e: Experience): NavLinkItem => ({ id: e.id, label: e.title, image:
 /** Menus built from the catalogue, so admin edits show in the navigation. */
 export function buildMainMenus({ excursions, activities }: Catalog, nav: ClientDictionary["nav"]): NavMenu[] {
   return [
-    { id: "excursions", label: nav.excursions, items: excursions.map(item) },
-    { id: "activities", label: nav.activities, items: activities.map(item) },
+    { id: "excursions", label: nav.excursions, all: { label: nav.allExcursions, href: "/excursions" }, items: excursions.map(item) },
+    { id: "activities", label: nav.activities, all: { label: nav.allActivities, href: "/activities" }, items: activities.map(item) },
   ];
 }
 
 export const simpleLinks = [
-  { href: "/#transfers", label: "transfers" },
+  { href: "/transfers", label: "transfers" },
   { href: "/contact", label: "contact" },
 ] as const;

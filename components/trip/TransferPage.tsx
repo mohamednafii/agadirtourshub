@@ -4,6 +4,7 @@ import { photos, transferPhoto } from "@/data/photos";
 import type { TransferRoute } from "@/lib/booking/transfer-route";
 import { getI18n } from "@/lib/i18n/server";
 import { translate } from "@/lib/i18n/translate";
+import { jsonLd, transferStructuredData } from "@/lib/seo/structured-data";
 import type { ImageAsset, ItineraryStop, Transfer } from "@/types/catalog";
 import { TripBar } from "./TripBar";
 import { TripFacts, TripFrame, TripLead, TripSteps } from "./TripParts";
@@ -12,7 +13,8 @@ import type { TripSubject } from "./subject";
 
 /** Page of a transfer (/transfers/[route]): price, what happens, and the request form. */
 export async function TransferPage({ route: r, slug, others }: { route: TransferRoute; slug: string; others: Transfer[] }) {
-  const { t, locale, fill, minutes, href } = await getI18n();
+  const i18n = await getI18n();
+  const { t, locale, fill, minutes, href } = i18n;
   const copy = t.transfer;
   const photo = (image: ImageAsset): ImageAsset => ({ ...image, alt: translate(locale, image.alt) });
   const listed = r.listed;
@@ -45,6 +47,7 @@ export async function TransferPage({ route: r, slug, others }: { route: Transfer
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(transferStructuredData(i18n, r, subject.title, `/transfers/${slug}`)) }} />
       <TripFrame
         image={photo(transferPhoto(r.to.id))}
         subject={subject}
@@ -77,7 +80,7 @@ export async function TransferPage({ route: r, slug, others }: { route: Transfer
       {others.length > 0 && (
         <section aria-labelledby="more-title" className="gutter pb-20 md:pb-32">
           <h2 id="more-title" className="type-title mb-8 md:mb-12">
-            {t.trip.otherRoutes}
+            <Link href={href("/transfers")}>{t.trip.otherRoutes}</Link>
           </h2>
           <ul className="border-t border-line">
             {others.map((o) => (

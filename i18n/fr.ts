@@ -16,6 +16,8 @@ export const fr: Dictionary = {
     activities: "Activités",
     transfers: "Transferts",
     contact: "Contact",
+    allExcursions: "Toutes les excursions",
+    allActivities: "Toutes les activités",
     privacy: "Confidentialité",
     terms: "Conditions",
     credits: "Crédits photo",
@@ -37,10 +39,12 @@ export const fr: Dictionary = {
   },
 
   home: {
-    kicker: "Excursions, activités et transferts privés",
+    kicker: "Excursions, activités et transfert aéroport",
     title: "Au-delà d’Agadir",
+    excursionsTitle: "Excursions au départ d’Agadir",
+    activitiesTitle: "Que faire à Agadir ?",
     activitiesLabel: "Activités autour d’Agadir",
-    transfersTitle: "Transferts privés",
+    transfersTitle: "Transferts aéroport et privés",
     anotherRoute: "Un autre trajet",
     vehicles: "Nos véhicules",
     seats: "{min} à {max} passagers",
@@ -260,20 +264,105 @@ export const fr: Dictionary = {
   server: {
     meta: {
       tagline: "Explorez Agadir et au-delà",
-      title: "Transferts aéroport, excursions et activités à Agadir | AgadirToursHub",
+      title: "Excursions à Agadir, activités et transfert aéroport | AgadirToursHub",
       description:
-        "Réservez vos transferts privés, excursions et activités à Agadir, Taghazout et dans tout le Maroc. Prix clairs par véhicule, chauffeurs et guides locaux.",
+        "Excursions au départ d’Agadir, quad, balade à dos de chameau, cours de surf et transfert aéroport vers Agadir et Taghazout. Prix clairs, chauffeurs et guides locaux.",
       keywords: ["transfert aéroport Agadir", "transfert privé Agadir", "chauffeur privé Agadir", "excursions Agadir", "que faire à Agadir", "transfert Taghazout"],
       home: "Accueil",
       excursion: "{title}, au départ d’Agadir",
       activity: "{title}, {place}",
       transfer: "Transfert privé {from} – {to}",
       transferDescription: "Van privé avec chauffeur : {from} – {to}. Un prix par véhicule, de porte à porte.",
+      listedTransfer: "{from} – {to} : transfert privé et prix",
+      listedTransferDescription: "Van privé avec chauffeur, {from} – {to}, de porte à porte. {km} km, environ {time}. {price}, et non par personne.",
       contact: "Contact",
       contactDescription: "Une question sur un transfert, une excursion ou une activité à Agadir ? Écrivez-nous, nous répondons vite.",
       credits: "Crédits photo",
       creditsDescription: "Photographes et licences des photos utilisées sur ce site.",
       notFound: "Page introuvable",
+    },
+    hubs: {
+      priceFrom: "{title} dès {price}",
+      excursions: {
+        title: "Excursions à Agadir : Paradise Valley, Essaouira, dunes",
+        description: "Excursions au départ d’Agadir : Vallée du Paradis (Paradise Valley), Essaouira, dunes de Timlaline au coucher du soleil, visite d’Agadir. Départ de l’hôtel.",
+        heading: "Excursions à Agadir",
+        intro: "Les piscines naturelles de la Vallée du Paradis, les dunes au coucher du soleil, ou une journée entière à Essaouira. Un chauffeur vient vous chercher à votre hôtel, à Agadir ou à Taghazout.",
+        faq: {
+          best: {
+            q: "Quelles excursions faire au départ d’Agadir ?",
+            a: "La Vallée du Paradis pour se baigner entre les palmiers, Essaouira pour sa médina et ses barques bleues, les dunes de Timlaline pour le coucher du soleil. Peu de temps ? La visite d’Agadir prend une demi-journée.",
+          },
+          paradise: {
+            q: "À quelle distance d’Agadir se trouve Paradise Valley ?",
+            a: "À environ une heure de route, au pied du Haut Atlas. L’entrée de la vallée est gratuite. Un sentier rocheux descend jusqu’aux bassins : prenez des chaussures qui accrochent. Le niveau de l’eau dépend de la saison.",
+          },
+          essaouira: {
+            q: "Peut-on visiter Essaouira depuis Agadir en une journée ?",
+            a: "Oui, il faut compter une journée complète. Essaouira est à {km} km, soit environ {time} de route par trajet, ce qui laisse du temps pour la médina, les remparts et le port.",
+          },
+          marrakech: {
+            q: "Peut-on aller d’Agadir à Marrakech dans la journée ?",
+            a: "Oui, mais la journée est longue : {km} km et environ {time} de route par trajet. C’est plus agréable en dormant une nuit sur place. Nous vous conduisons, et vous ramenons si vous voulez, en van privé.",
+          },
+          pickup: {
+            q: "Venez-vous nous chercher à l’hôtel ?",
+            a: "Oui, à Agadir et à Taghazout. Indiquez le nom de votre hôtel dans votre demande.",
+          },
+        },
+      },
+      activities: {
+        title: "Que faire à Agadir ? Quad, chameau, surf et dunes",
+        description: "Que faire à Agadir : quad dans les dunes, balade à dos de chameau, cheval sur la plage, cours de surf à Taghazout et sandboard. Voyez les prix et réservez.",
+        heading: "Que faire à Agadir ?",
+        intro: "Des dunes, la plage et les vagues de l’Atlantique. Choisissez une activité pour le matin, une autre pour le coucher du soleil.",
+        faq: {
+          price: {
+            q: "Quel est le prix des activités à Agadir ?",
+            a: "{prices}. Les enfants paient parfois moins : donnez-nous leur âge en réservant.",
+          },
+          dunes: {
+            q: "Où se trouvent les dunes près d’Agadir ?",
+            a: "À Timlaline, aussi écrit Timlalin : du sable doré au-dessus de l’océan, près du village de Tamri, au nord de Taghazout. Quads, dromadaires et planches de sandboard partagent les mêmes dunes.",
+          },
+          winter: {
+            q: "Que faire à Agadir en hiver ?",
+            a: "Presque tout. En décembre, janvier et février, les après-midi restent autour de 20 °C : un bon temps pour le quad, le dromadaire et une marche dans la Vallée du Paradis. D’octobre à avril, c’est aussi la grande saison du surf à Taghazout.",
+          },
+          surf: {
+            q: "Peut-on apprendre le surf à Taghazout quand on débute ?",
+            a: "Oui. Le cours commence sur le sable, puis le moniteur reste à côté de vous dans l’eau. La planche et la combinaison sont incluses. Il faut seulement savoir nager.",
+          },
+          children: {
+            q: "Que faire à Agadir avec des enfants ?",
+            a: "La balade à dromadaire, la plage et Crocoparc, au programme de notre visite d’Agadir. Donnez-nous l’âge des enfants : nous confirmons les limites et les prix pour chaque activité.",
+          },
+        },
+      },
+      transfers: {
+        title: "Transfert aéroport Agadir : prix et chauffeur privé",
+        description: "Transfert privé de l’aéroport d’Agadir (AGA) à votre hôtel, à Agadir ou Taghazout, et vers Essaouira ou Marrakech. Un prix par véhicule, de porte à porte.",
+        heading: "Transfert aéroport d’Agadir",
+        intro: "De l’aéroport Agadir Al Massira à la porte de votre hôtel. Un seul prix pour le van, quel que soit votre nombre.",
+        faq: {
+          taghazout: {
+            q: "Quel est le prix d’un taxi de l’aéroport d’Agadir à Taghazout ?",
+            a: "Chez nous, un van privé avec chauffeur coûte à partir de {price} par véhicule, et non par personne. Le trajet fait {km} km, environ {time}.",
+          },
+          agadir: {
+            q: "Combien coûte un transfert de l’aéroport au centre-ville d’Agadir ?",
+            a: "À partir de {price} par véhicule, jusqu’à la porte de votre hôtel à Agadir. Le trajet fait {km} km, environ {time}.",
+          },
+          train: {
+            q: "Y a-t-il un train entre Agadir et Marrakech ?",
+            a: "Pas encore : la ligne s’arrête à Marrakech. Par la route, il y a {km} km, environ {time}. Notre van privé vous emmène de porte à porte, à partir de {price} par véhicule.",
+          },
+          places: {
+            q: "Quelles villes desservez-vous ?",
+            a: "Agadir, Tamraght, Taghazout, Imsouane, la Vallée du Paradis, Taroudant, Tiznit, Mirleft, Sidi Ifni, Essaouira et Marrakech, avec les deux aéroports : Agadir Al Massira et Marrakech Ménara.",
+          },
+        },
+      },
     },
     contact: {
       title: "Écrivez-nous",

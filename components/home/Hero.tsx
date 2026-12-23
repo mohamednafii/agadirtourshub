@@ -58,13 +58,15 @@ export async function Hero() {
           <div aria-hidden className="absolute inset-x-0 top-0 h-3/5 bg-gradient-to-b from-white/60 to-transparent" />
         </div>
         <div className="gutter absolute inset-x-0 top-[88px] text-ink md:top-[100px]">
-          <p className="text-[17px] font-medium md:text-xl">{t.home.kicker}</p>
-          <h1
-            id="hero-title"
-            style={{ "--size": TITLE[locale].size, "--shift": `${TITLE[locale].shift}em` } as CSSProperties}
-            className="type-poster mt-3 -ms-[0.035em] whitespace-nowrap text-[calc(var(--size)*clamp(4.25rem,20.4vw,9rem))] lg:mt-[calc(1rem+var(--shift))] lg:text-[calc(var(--size)*min(20.6vw,37svh))]"
-          >
-            {t.home.title}
+          {/* Both lines are the title of the page: the first one says what we sell. */}
+          <h1 id="hero-title">
+            <span className="block text-[17px] font-medium leading-normal md:text-xl md:leading-normal">{t.home.kicker} </span>
+            <span
+              style={{ "--size": TITLE[locale].size, "--shift": `${TITLE[locale].shift}em` } as CSSProperties}
+              className="type-poster mt-3 -ms-[0.035em] block whitespace-nowrap text-[calc(var(--size)*clamp(4.25rem,20.4vw,9rem))] lg:mt-[calc(1rem+var(--shift))] lg:text-[calc(var(--size)*min(20.6vw,37svh))]"
+            >
+              {t.home.title}
+            </span>
           </h1>
         </div>
         <div aria-hidden className="hero-settle pointer-events-none absolute inset-0 rtl:-scale-x-100">

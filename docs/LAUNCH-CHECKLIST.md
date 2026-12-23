@@ -12,6 +12,7 @@ Set in `.env.local` (see `.env.example`). When empty, the related UI is not rend
 - [ ] Phone — `NEXT_PUBLIC_CONTACT_PHONE`
 - [ ] Email — `NEXT_PUBLIC_CONTACT_EMAIL`
 - [ ] Instagram / Facebook / YouTube / TikTok URLs — `NEXT_PUBLIC_SOCIAL_*`
+- [ ] Google Search Console and Bing: follow [REFERENCEMENT.md](REFERENCEMENT.md)
 - [ ] Google Business profile — `NEXT_PUBLIC_GOOGLE_BUSINESS_URL`
 - [ ] Street address (optional) — `config/site.ts` → `contact.streetAddress` (also feeds JSON-LD)
 - [ ] Support hours — `config/site.ts` → `contact.supportHours` (currently **"24/7"**; no longer shown on the site)

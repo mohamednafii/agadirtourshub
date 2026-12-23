@@ -27,6 +27,12 @@ export interface Catalog extends TripCatalog {
   locations: Location[];
 }
 
+/** What menus and search need in the browser. The plan of each trip stays on the server: it is on every page otherwise. */
+export function clientCatalog(catalog: Catalog): Catalog {
+  const card = (e: Experience): Experience => ({ ...e, details: undefined, updatedAt: undefined });
+  return { ...catalog, excursions: catalog.excursions.map(card), activities: catalog.activities.map(card) };
+}
+
 export const staticCatalog: TripCatalog = { excursions, activities, transfers: popularTransfers };
 
 export function getExperience(catalog: TripCatalog, id: string): Experience | undefined {

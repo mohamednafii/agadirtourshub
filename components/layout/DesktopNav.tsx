@@ -25,6 +25,7 @@ export function DesktopNav() {
           <li key={menu.id}>
             <HeaderPopover trigger={menu.label} align="end" panelClassName="p-5">
               {(close) => (
+                <>
                 <ul className="flex gap-4">
                   {menu.items.slice(0, 5).map((item) => (
                     <li key={item.id}>
@@ -50,6 +51,10 @@ export function DesktopNav() {
                     </li>
                   ))}
                 </ul>
+                <Link href={href(menu.all.href)} onClick={() => close()} className="mt-5 inline-block text-[15px] font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2">
+                  {menu.all.label}
+                </Link>
+                </>
               )}
             </HeaderPopover>
           </li>

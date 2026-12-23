@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExperiencePage } from "@/components/trip/ExperiencePage";
-import { getExperiencePage } from "@/lib/catalog";
+import { experienceHref, getExperiencePage } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog/server";
 import { getI18n, getLocale } from "@/lib/i18n/server";
-import { translate } from "@/lib/i18n/translate";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { experienceMetadata } from "@/lib/seo/metadata";
 
 /**
  * One page per activity, prerendered at build time. Activities added later in the admin render on first visit.
@@ -23,13 +22,9 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/activities/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const { t, fill, locale } = await getI18n();
-  const catalog = await getCatalog(locale);
-  const e = getExperiencePage(catalog, "activity", slug);
-  if (!e) return { title: t.server.meta.notFound };
-  const place = translate(locale, e.destinationId === "taghazout" ? "Taghazout" : "Agadir");
-  const title = fill(t.server.meta.activity, { title: e.title, place });
-  return pageMetadata(locale, { path: `/activities/${e.slug}`, title, description: e.summary, image: e.image });
+  const { t, locale } = await getI18n();
+  const e = getExperiencePage(await getCatalog(locale), "activity", slug);
+  return e ? experienceMetadata(locale, e, experienceHref(e)) : { title: t.server.meta.notFound };
 }
 
 export default async function Page({ params }: PageProps<"/activities/[slug]">) {

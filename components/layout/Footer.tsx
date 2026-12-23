@@ -29,9 +29,9 @@ export async function Footer() {
       <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
         <Logo className="w-[260px] md:w-[340px]" />
         <div className="flex flex-wrap gap-x-7 gap-y-3 text-base font-medium">
-          <Link href={href("/#excursions")} className={link}>{t.nav.excursions}</Link>
-          <Link href={href("/#activities")} className={link}>{t.nav.activities}</Link>
-          <Link href={href("/#transfers")} className={link}>{t.nav.transfers}</Link>
+          <Link href={href("/excursions")} className={link}>{t.nav.excursions}</Link>
+          <Link href={href("/activities")} className={link}>{t.nav.activities}</Link>
+          <Link href={href("/transfers")} className={link}>{t.nav.transfers}</Link>
           <ContactLinks context="footer" className="contents" />
           {socials.map((k) => (
             <a key={k} href={social[k]} target="_blank" rel="noopener noreferrer" className={link}>

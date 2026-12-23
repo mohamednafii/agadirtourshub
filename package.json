@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check-translations": "node scripts/check-translations.mjs",
     "images": "node scripts/process-images.mjs",
+    "index-now": "node scripts/index-now.mjs",
     "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.mjs"
   },
   "dependencies": {

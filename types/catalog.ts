@@ -96,8 +96,10 @@ export interface Transfer {
   vehicles: Vehicle["id"][];
   pricing: Pricing;
   kind: "airport" | "intercity";
-  /** Slug for the future SEO landing page (/transfers/[slug]). */
+  /** Address of its page: /transfers/[slug]. */
   slug: string;
+  /** Day of the last admin edit, for the sitemap. */
+  updatedAt?: string;
 }
 
 export type ExperienceType = "excursion" | "activity";
@@ -165,6 +167,8 @@ export interface Experience {
   destinationId: string;
   slug: string;
   highlight?: string;
+  /** Day of the last admin edit, for the sitemap. */
+  updatedAt?: string;
   /** Present when the experience has its own detail page. */
   details?: ExperienceDetails;
 }

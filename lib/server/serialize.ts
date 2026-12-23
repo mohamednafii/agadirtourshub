@@ -312,6 +312,7 @@ export function experienceToPublic(e: ExperienceRow, photos: PhotoRow[]): Public
     image: image(cover, e.title),
     destinationId: e.destination_code,
     slug: e.slug,
+    updatedAt: e.updated_at.slice(0, 10),
   };
   if (e.pickup) out.pickup = e.pickup;
   if (e.badge) out.highlight = e.badge;
@@ -359,5 +360,6 @@ export function transferToPublic(t: TransferRow): PublicTransfer {
     },
     kind: t.kind,
     slug: t.slug,
+    updatedAt: t.updated_at.slice(0, 10),
   } as unknown as PublicTransfer;
 }

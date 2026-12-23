@@ -9,8 +9,17 @@
 export const siteConfig = {
   name: "AgadirToursHub",
 
-  /** Canonical origin, no trailing slash. TODO(business): set NEXT_PUBLIC_SITE_URL. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.agadirtourshub.com").replace(/\/$/, ""),
+  /** Canonical origin, no trailing slash. Without "www": the address search engines keep. */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://agadirtourshub.com").replace(/\/$/, ""),
+
+  /** Last time the built-in texts of the pages changed: <lastmod> of the sitemap. Trips use the date of their last admin edit. */
+  contentUpdated: "2026-12-23",
+
+  /** Codes that prove to Google and Bing who owns the website (docs/REFERENCEMENT.md). */
+  verification: {
+    google: (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ?? "").trim(),
+    bing: (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ?? "").trim(),
+  },
 
   defaultCurrency: "MAD" as const,
 

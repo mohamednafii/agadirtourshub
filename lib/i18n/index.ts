@@ -57,6 +57,12 @@ export function createI18n<T extends ClientDictionary>(locale: Locale, t: T) {
     return p.basis === "per_person" ? t.price.perPerson : t.price.perGroup;
   };
 
+  /** "From 1,000 MAD per vehicle", in MAD: for texts that every visitor reads the same (search results). */
+  const priceText = (p: Pricing) => {
+    const price = money(p.amount, p.currency);
+    return [p.qualifier === "from" ? fill(t.price.from, { price }) : price, basis(p)].filter(Boolean).join(" ");
+  };
+
   /** "3 travellers", or "2 adults · 1 child" as soon as there are children. */
   const party = (p: PartyComposition, noun: Plural) => (p.children ? `${count(t.party.adult, p.adults)} · ${count(t.party.child, p.children)}` : count(noun, p.adults));
 
@@ -76,6 +82,7 @@ export function createI18n<T extends ClientDictionary>(locale: Locale, t: T) {
     duration,
     money,
     basis,
+    priceText,
     party,
     shortDate: date({ weekday: "short", day: "numeric", month: "short" }),
     longDate: date({ weekday: "long", day: "numeric", month: "long", year: "numeric" }),

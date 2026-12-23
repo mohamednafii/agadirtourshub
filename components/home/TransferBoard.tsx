@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { SearchTrigger } from "@/components/booking/SearchTrigger";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -15,7 +16,7 @@ export interface TransferRoute {
 }
 
 /** Routes as a departure board; the photo shows where the highlighted route takes you. */
-export function TransferBoard({ routes }: { routes: TransferRoute[] }) {
+export function TransferBoard({ routes, title }: { routes: TransferRoute[]; title?: string }) {
   const { t: text, href, minutes } = useI18n();
   const [active, setActive] = useState(0);
   return (
@@ -37,7 +38,7 @@ export function TransferBoard({ routes }: { routes: TransferRoute[] }) {
 
       <div className="flex flex-col justify-center px-5 pt-10 md:px-8 lg:px-12 lg:py-16 xl:px-20">
         <h2 id="transfers-title" className="type-title">
-          {text.home.transfersTitle}
+          {title ?? <Link href={href("/transfers")}>{text.home.transfersTitle}</Link>}
         </h2>
         <ul className="mt-8 border-t border-line lg:mt-12">
           {routes.map(({ transfer: t }, i) => (

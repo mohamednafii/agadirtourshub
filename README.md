@@ -26,6 +26,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check-translations [-- http://localhost:3000]` | List the catalogue texts without a translation; with an address, also checks what is in the database |
+| `npm run index-now [-- --dry-run]` | After a deployment: tell Bing and the other IndexNow engines which pages changed (Google: see docs/REFERENCEMENT.md) |
 | `npm run create-admin -- you@example.com [--sql]` | Create the admin account (or reset its password) |
 | `npm run images` | Rebuild logo files, icons, OG image and optimised photos from `assets-src/` |
 
@@ -41,6 +42,7 @@ database/            MySQL schema, seed and migrations (import in phpMyAdmin, in
 lib/server/          server-only: env, MySQL pool, auth, validation, photos, emails
 components/
   home/              one component per homepage section
+  hub/               the listing pages: day trips, activities, transfers
   booking/           hero search: tabs, forms, fields (combobox, calendar, passengers), request form
   trip/              the page of an excursion, activity or transfer: price panel, plan, photos, request
   cards/             trip and experience cards
@@ -97,8 +99,12 @@ English has no prefix (`/contact`); the others do (`/fr/contact`, `/es/contact`,
 - **Accessibility:** WAI-ARIA combobox, date grid and tabs patterns with full
   keyboard support, a skip link, native `<dialog>`/`<details>`, reduced-motion
   support, and contrast-checked colours (main buttons: white on black `--color-brand`, 19:1).
-- **SEO:** a single H1, metadata and Open Graph, JSON-LD (TravelAgency, WebSite,
-  FAQPage), and a sitemap/robots generated from published routes.
+- **SEO:** three listing pages (`/excursions`, `/activities`, `/transfers`) carry the broad
+  searches ("things to do in Agadir"), each trip and route its own. Texts: `server.hubs` in
+  `i18n/*.ts` and `data/seo.ts`; prices and distances in them come from the catalogue
+  (`lib/hubs.ts`). One H1 per page, JSON-LD (`lib/seo/structured-data.ts`), a sitemap with
+  languages, photos and dates (`lib/routes.ts`). Change `contentUpdated` in
+  `config/site.ts` when the texts of the pages change. Google and Bing: [docs/REFERENCEMENT.md](docs/REFERENCEMENT.md).
 
 ## Notes
 
