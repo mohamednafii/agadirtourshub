@@ -11,6 +11,7 @@ import { getCatalog } from "@/lib/catalog/server";
 import { clientDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { siteFonts } from "./fonts";
+import { Opening } from "./Opening";
 
 /**
  * A page of the public website, in the language of its address: header, footer,
@@ -32,6 +33,7 @@ export async function SiteDocument({ children }: { children: ReactNode }) {
     <html lang={hrefLang} dir={dir} data-scroll-behavior="smooth">
       <body className="min-h-dvh">
         <div className="site min-h-dvh" style={siteFonts}>
+          <Opening />
           <I18nProvider locale={locale} t={clientDictionary(locale)}>
             <CatalogProvider catalog={clientCatalog(catalog)}>
               <BookingSearchProvider>

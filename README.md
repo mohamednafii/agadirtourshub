@@ -78,6 +78,9 @@ English has no prefix (`/contact`); the others do (`/fr/contact`, `/es/contact`,
 
 ## Key behaviours
 
+- **Opening of the homepage.** The sun of the logo rises on black and opens onto the
+  photo: `components/site/Opening.tsx`, times and movements in `app/globals.css`.
+  Once per visit; a click, a key or a scroll ends it. To see it again, open a new tab.
 - **Search → the trip's own page.** The hero search checks the form, then opens
   `/excursions/…`, `/activities/…` or `/transfers/<from>-to-<to>` with the plan in
   the address (`?date=2026-12-30&adults=2`, see `lib/booking/trip-url.ts`). The page

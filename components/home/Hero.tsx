@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { BookingSearch } from "@/components/booking/BookingSearch";
 import type { Locale } from "@/config/i18n";
 import { photos } from "@/data/photos";
@@ -15,6 +15,9 @@ import { translate } from "@/lib/i18n/translate";
  * Both copies go through Shot so they always line up. Phones in portrait get a
  * narrow crop of the same frame, a third of the weight. The section is pulled up
  * under the sticky header (--header-h in HeaderShell).
+ *
+ * The first visit starts with the opening (components/site/Opening.tsx): the hero-* classes are
+ * the parts it moves. On scroll the title sinks behind the riders.
  */
 function Shot({ name, alt }: { name: string; alt: string }) {
   const src = `/images/editorial/${name}`;
@@ -51,7 +54,7 @@ const TITLE: Record<Locale, { size: number; shift: number }> = {
 export async function Hero() {
   const { t, locale } = await getI18n();
   return (
-    <section aria-labelledby="hero-title" className="relative z-20 -mt-16 md:-mt-20">
+    <section id="hero" aria-labelledby="hero-title" className="relative z-20 -mt-16 md:-mt-20">
       <div className="relative h-[max(560px,82svh)] overflow-hidden lg:h-[max(640px,100svh)]">
         <div className="hero-settle absolute inset-0 rtl:-scale-x-100">
           <Shot name="camel-riders-dust" alt={translate(locale, photos.riders.alt)} />
@@ -60,12 +63,19 @@ export async function Hero() {
         <div className="gutter absolute inset-x-0 top-[88px] text-ink md:top-[100px]">
           {/* Both lines are the title of the page: the first one says what we sell. */}
           <h1 id="hero-title">
-            <span className="block text-[17px] font-medium leading-normal md:text-xl md:leading-normal">{t.home.kicker} </span>
+            <span className="hero-kicker block text-[17px] font-medium leading-normal md:text-xl md:leading-normal">{t.home.kicker} </span>
             <span
               style={{ "--size": TITLE[locale].size, "--shift": `${TITLE[locale].shift}em` } as CSSProperties}
-              className="type-poster mt-3 -ms-[0.035em] block whitespace-nowrap text-[calc(var(--size)*clamp(4.25rem,20.4vw,9rem))] lg:mt-[calc(1rem+var(--shift))] lg:text-[calc(var(--size)*min(20.6vw,37svh))]"
+              className="hero-title type-poster mt-3 -ms-[0.035em] block whitespace-nowrap text-[calc(var(--size)*clamp(4.25rem,20.4vw,9rem))] lg:mt-[calc(1rem+var(--shift))] lg:text-[calc(var(--size)*min(20.6vw,37svh))]"
             >
-              {t.home.title}
+              <span className="hero-sink block">
+                {t.home.title.split(" ").map((word, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && " "}
+                    <span className="hero-word" style={{ "--i": i } as CSSProperties}>{word}</span>
+                  </Fragment>
+                ))}
+              </span>
             </span>
           </h1>
         </div>
@@ -75,7 +85,7 @@ export async function Hero() {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-white via-white/70 to-transparent" />
       </div>
 
-      <div className="gutter relative max-lg:-mt-24 lg:absolute lg:inset-x-0 lg:bottom-12">
+      <div className="hero-bar gutter relative max-lg:-mt-24 lg:absolute lg:inset-x-0 lg:bottom-12">
         <BookingSearch className="max-lg:p-5 max-lg:pt-1 lg:shadow-[0_24px_60px_-30px_rgb(17_17_17/0.45)]" />
       </div>
     </section>
