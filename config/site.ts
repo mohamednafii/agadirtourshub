@@ -13,7 +13,7 @@ export const siteConfig = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://agadirtourshub.com").replace(/\/$/, ""),
 
   /** Last time the built-in texts of the pages changed: <lastmod> of the sitemap. Trips use the date of their last admin edit. */
-  contentUpdated: "2026-12-23",
+  contentUpdated: "2026-12-25",
 
   /** Codes that prove to Google and Bing who owns the website (docs/REFERENCEMENT.md). */
   verification: {

@@ -181,6 +181,12 @@ const excursions: Record<string, Row> = {
   ],
 
   // Timlaline
+  "Sunset on the coast": ["Coucher de soleil sur la côte", "Atardecer en la costa", "الغروب على الساحل"],
+  "Camels led along the beach in front of the setting sun": ["Dromadaires menés le long de la plage devant le soleil couchant", "Camellos guiados por la playa ante el sol poniente", "جمال تُقاد على الشاطئ أمام الشمس الغاربة"],
+  "Three riders on camels by the waves at sunset": ["Trois personnes à dromadaire au bord des vagues au coucher du soleil", "Tres personas en camello junto a las olas al atardecer", "ثلاثة أشخاص على ظهور الجمال قرب الأمواج عند الغروب"],
+  "Waves rolling in under an orange sunset": ["Vagues sous un coucher de soleil orange", "Olas bajo un atardecer naranja", "أمواج تحت غروب برتقالي"],
+  "Group of horse riders crossing the beach at dusk": ["Groupe de cavaliers traversant la plage au crépuscule", "Grupo de jinetes cruzando la playa al anochecer", "مجموعة من راكبي الخيل تعبر الشاطئ عند الغسق"],
+  "Two horse riders on the beach at sunset": ["Deux cavaliers sur la plage au coucher du soleil", "Dos jinetes a caballo en la playa al atardecer", "شخصان يركبان الخيل على الشاطئ عند الغروب"],
   "Timlaline dunes at sunset": ["Dunes de Timlaline au coucher du soleil", "Dunas de Timlaline al atardecer", "كثبان تيملالين عند الغروب"],
   "An afternoon in the golden dunes: quad, camel ride and sandboarding, then Moroccan tea as the sun goes down.": [
     "Un après-midi dans les dunes dorées : quad, balade à dromadaire et sandboard, puis thé marocain au coucher du soleil.",

@@ -8,6 +8,7 @@ import { translate } from "@/lib/i18n/translate";
 import { experienceStructuredData, jsonLd } from "@/lib/seo/structured-data";
 import type { DetailedExperience, Experience, ImageAsset, ItineraryStop } from "@/types/catalog";
 import { TripBar } from "./TripBar";
+import { TripFilms } from "./TripFilms";
 import { TripFacts, TripFrame, TripLead, TripPhotos, TripSteps } from "./TripParts";
 import { TripRequest } from "./TripRequest";
 import type { TripSubject } from "./subject";
@@ -58,6 +59,7 @@ export async function ExperiencePage({ experience: e, others }: { experience: De
         />
       </TripFrame>
 
+      {d.films && <TripFilms {...d.films} />}
       <TripPhotos photos={gallery} />
       <TripRequest subject={subject} />
 

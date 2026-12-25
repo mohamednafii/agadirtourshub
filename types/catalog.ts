@@ -49,6 +49,12 @@ export interface ImageAsset {
   film?: string;
 }
 
+/** Films shown together under one title. The first one is tall (9:16), the four others are wide (16:9). */
+export interface FilmSet {
+  title: string;
+  films: ImageAsset[];
+}
+
 export type LocationKind = "airport" | "city" | "area" | "attraction";
 
 export interface Region {
@@ -140,6 +146,8 @@ export interface ExperienceDetails {
   gallery: PhotoSlot[];
   /** Photos shown next to the main one at the top of the page. Set by the photo layer (data/photos.ts), not stored. */
   heroSides?: ImageAsset[];
+  /** Films of the page. Set by the photo layer too. */
+  films?: FilmSet;
   /**
    * false while the content comes from the business's handwritten notes and
    * still has to be confirmed. TODO(business).

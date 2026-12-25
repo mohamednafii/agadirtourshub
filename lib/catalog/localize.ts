@@ -35,6 +35,7 @@ export function localizeCatalog(catalog: Catalog, locale: Locale): Catalog {
       schedule: maybe(e.details.schedule),
       gallery: e.details.gallery.map((g) => ({ ...g, image: photo(g.image) })),
       heroSides: e.details.heroSides?.map(photo),
+      films: e.details.films && { title: tr(e.details.films.title), films: e.details.films.films.map(photo) },
     },
   });
 

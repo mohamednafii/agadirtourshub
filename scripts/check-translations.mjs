@@ -9,7 +9,7 @@ import { ACTIVITY_PAGES } from "../data/activity-pages.ts";
 import { activities, excursions } from "../data/experiences.ts";
 import { faqItems } from "../data/faq.ts";
 import { locations, regions } from "../data/locations.ts";
-import { ownPhotos, photos } from "../data/photos.ts";
+import { filmSets, ownPhotos, photos } from "../data/photos.ts";
 import { popularTransfers } from "../data/transfers.ts";
 import { translations } from "../data/translations.ts";
 
@@ -32,6 +32,7 @@ for (const t of [...popularTransfers, ...live.transfers]) add(`transfer ${t.id}`
 regions.forEach((r) => add("region", r.name));
 locations.forEach((l) => add("location", l.name, l.shortName, l.iata === l.detail ? null : l.detail));
 Object.values({ ...photos, ...ownPhotos }).forEach((p) => add("photo", p.alt));
+Object.values(filmSets).forEach((s) => add("films", s.title, s.films.map((f) => f.alt)));
 faqItems.forEach((f) => add("faq", f.question, f.answer));
 
 // Same rules as lib/i18n/translate.ts.

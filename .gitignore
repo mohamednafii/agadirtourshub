@@ -44,6 +44,7 @@ next-env.d.ts
 # raw client photos and mockups kept locally (processed versions live in public/)
 /*.png
 /*.zip
+/assets-src/desert-tour/
 
 # photos uploaded locally
 /uploads/

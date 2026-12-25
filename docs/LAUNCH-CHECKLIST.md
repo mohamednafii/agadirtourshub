@@ -70,6 +70,7 @@ the `/credits` page online while CC BY and CC BY-SA photos are in use.
 - [ ] **Vans:** the photos show the same models in black, not the company's own vehicles. Replace with photos of the real vans, at least 2400 px wide: the most urgent one
 - [ ] Photos not taken at the place sold: the camel and dune photos are from the Sahara (Erg Chebbi), the sandboarding is in Chile, and the surf, horse and crocodile photos are generic
 - [ ] The quad photos and the video (`assets-src/sunshine`) are the business's own: get the riders' written consent, and ask for the original files (these are 928 px and 464 px wide)
+- [ ] The five evening films of the Timlaline page (`public/videos/sunset-*.mp4`) show the beach, with camels and horses, not the dunes. They came through WhatsApp (832 px at most): ask the business for the original files and its written OK to use them
 - [ ] Ideally one half-day shoot with real guests (with their written consent) for every product
 
 ## 8. Legal & compliance

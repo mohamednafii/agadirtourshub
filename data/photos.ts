@@ -1,5 +1,5 @@
 import type { TripCatalog } from "@/lib/catalog";
-import type { Experience, ImageAsset, PhotoSlot } from "@/types/catalog";
+import type { Experience, FilmSet, ImageAsset, PhotoSlot } from "@/types/catalog";
 
 /**
  * Editorial photography.
@@ -87,11 +87,27 @@ export const ownPhotos = {
   crew: own("timlaline-crew", "Group getting ready beside their quads in the dunes", "50% 56%"),
 } satisfies Record<string, ImageAsset>;
 
+const film = (name: string, width: number, height: number, alt: string): ImageAsset => ({ src: `/images/client/${name}.webp`, width, height, alt, film: `/videos/${name}.mp4` });
+
+/** The business's evening videos (scripts/process-films.mjs). Filmed on the beach, not in the dunes: the title says so. */
+export const filmSets = {
+  coast: {
+    title: "Sunset on the coast",
+    films: [
+      film("sunset-caravan", 558, 992, "Camels led along the beach in front of the setting sun"),
+      film("sunset-camel-ride", 832, 464, "Three riders on camels by the waves at sunset"),
+      film("sunset-waves", 832, 464, "Waves rolling in under an orange sunset"),
+      film("sunset-horses", 576, 320, "Group of horse riders crossing the beach at dusk"),
+      film("sunset-riders", 576, 324, "Two horse riders on the beach at sunset"),
+    ],
+  },
+} satisfies Record<string, FilmSet>;
+
 /**
  * Per experience code: the cover, the gallery, and a photo for each step of
  * the day (matched by the step's title, so a renamed step just loses its photo).
  */
-const EXPERIENCE_PHOTOS: Record<string, { cover: ImageAsset; sides?: ImageAsset[]; gallery?: ImageAsset[]; stops?: Record<string, ImageAsset> }> = {
+const EXPERIENCE_PHOTOS: Record<string, { cover: ImageAsset; sides?: ImageAsset[]; gallery?: ImageAsset[]; films?: FilmSet; stops?: Record<string, ImageAsset> }> = {
   "paradise-valley": {
     cover: photos.pool,
     gallery: [photos.river, photos.road],
@@ -110,6 +126,7 @@ const EXPERIENCE_PHOTOS: Record<string, { cover: ImageAsset; sides?: ImageAsset[
   "timlaline-sunset": {
     cover: ownPhotos.pairFilm,
     sides: [ownPhotos.red, ownPhotos.teal],
+    films: filmSets.coast,
     gallery: [ownPhotos.portrait, photos.camelShadows],
     stops: { "Arrival in the dunes": ownPhotos.crew, "Quad riding": ownPhotos.teal, "Camel riding": photos.dunesSunset, Sandboarding: photos.sandboard, "Tea time with the sunset": photos.tea },
   },
@@ -157,7 +174,7 @@ function withPhotos(e: Experience): Experience {
   });
   // The side photos go with our cover only, not with a cover the business uploaded.
   const heroSides = image === set.cover ? set.sides : undefined;
-  return { ...e, image, details: { ...e.details, itinerary, gallery: [...uploaded, ...extra], heroSides } };
+  return { ...e, image, details: { ...e.details, itinerary, gallery: [...uploaded, ...extra], heroSides, films: set.films } };
 }
 
 /** Fills the photos the business has not uploaded yet. */

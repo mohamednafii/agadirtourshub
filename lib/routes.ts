@@ -39,7 +39,7 @@ export interface SitemapRoute extends AppRoute {
 
 const latest = (...days: (string | undefined)[]) => days.filter((d): d is string => Boolean(d)).sort().at(-1)!;
 const sources = (images: (ImageAsset | null | undefined)[]) => [...new Set(images.flatMap((i) => (i ? [i.src] : [])))];
-const tripImages = ({ image, details }: Experience) => sources([image, ...(details?.heroSides ?? []), ...(details?.itinerary.map((s) => s.image) ?? []), ...(details?.gallery.map((g) => g.image) ?? [])]);
+const tripImages = ({ image, details }: Experience) => sources([image, ...(details?.heroSides ?? []), ...(details?.itinerary.map((s) => s.image) ?? []), ...(details?.films?.films ?? []), ...(details?.gallery.map((g) => g.image) ?? [])]);
 
 /** Published static pages, and one page per trip and per listed transfer route. */
 export function sitemapRoutes({ excursions, activities, transfers }: Catalog): SitemapRoute[] {
