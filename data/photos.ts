@@ -89,14 +89,22 @@ export const ownPhotos = {
 
 const film = (name: string, width: number, height: number, alt: string): ImageAsset => ({ src: `/images/client/${name}.webp`, width, height, alt, film: `/videos/${name}.mp4` });
 
-/** The business's evening videos (scripts/process-films.mjs). Filmed on the beach, not in the dunes: the title says so. */
+const caravan = film("sunset-caravan", 558, 992, "Camels led along the beach in front of the setting sun");
+const camelRide = film("sunset-camel-ride", 832, 464, "Three riders on camels by the waves at sunset");
+const waves = film("sunset-waves", 832, 464, "Waves rolling in under an orange sunset");
+
+/**
+ * The business's evening videos (scripts/process-films.mjs). Filmed on the beach, not in the dunes: the title says so.
+ * Five films or three; the first is a tall one (components/trip/TripFilms.tsx).
+ */
 export const filmSets = {
+  camels: { title: "Sunset on the coast", films: [caravan, camelRide, waves] },
   coast: {
     title: "Sunset on the coast",
     films: [
-      film("sunset-caravan", 558, 992, "Camels led along the beach in front of the setting sun"),
-      film("sunset-camel-ride", 832, 464, "Three riders on camels by the waves at sunset"),
-      film("sunset-waves", 832, 464, "Waves rolling in under an orange sunset"),
+      caravan,
+      camelRide,
+      waves,
       film("sunset-horses", 576, 320, "Group of horse riders crossing the beach at dusk"),
       film("sunset-riders", 576, 324, "Two horse riders on the beach at sunset"),
     ],
@@ -135,7 +143,7 @@ const EXPERIENCE_PHOTOS: Record<string, { cover: ImageAsset; sides?: ImageAsset[
     sides: [ownPhotos.red, ownPhotos.pair],
     stops: { "Helmet on": ownPhotos.crew, "Into the dunes": ownPhotos.redFilm, "Stop at the top": ownPhotos.portrait },
   },
-  "camel-riding": { cover: photos.camelBeach, gallery: [photos.camelShadows, photos.dunesSunset] },
+  "camel-riding": { cover: photos.camelBeach, films: filmSets.camels, gallery: [photos.camelShadows, photos.dunesSunset] },
   "horse-riding": { cover: photos.horses, gallery: [photos.horse] },
   "surf-lessons": { cover: photos.surf, gallery: [photos.taghazout, photos.surfboard] },
   sandboarding: { cover: photos.sandboard, gallery: [photos.dunes, photos.camelShadows] },
