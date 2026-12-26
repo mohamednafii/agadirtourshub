@@ -65,7 +65,6 @@ export const photos = {
   tagine: photo("tagine", 1920, 1440, "Vegetable tagine steaming on a tiled table", { author: "Znethru", license: "Public domain", source: commons("ZnuTjn2a.jpg") }, "50% 60%"),
   juice: photo("orange-juice", 1536, 2048, "Two glasses of fresh orange juice", { author: "WordPress Photo Directory", license: "CC0", source: wp("1996a70dcc") }, "50% 62%"),
   surfboard: photo("surfboard", 2048, 1536, "Surfboard in the shallows at the end of the day", { author: "WordPress Photo Directory", license: "CC0", source: wp("7056b1eebc") }, "70% 70%"),
-  horse: photo("beach-horse", 1536, 2048, "Saddled brown horse waiting on the beach", { author: "WordPress Photo Directory", license: "CC0", source: wp("2167b6b51f") }, "50% 65%"),
 } satisfies Record<string, EditorialPhoto>;
 
 /**
@@ -92,21 +91,24 @@ const film = (name: string, width: number, height: number, alt: string): ImageAs
 const caravan = film("sunset-caravan", 558, 992, "Camels led along the beach in front of the setting sun");
 const camelRide = film("sunset-camel-ride", 832, 464, "Three riders on camels by the waves at sunset");
 const waves = film("sunset-waves", 832, 464, "Waves rolling in under an orange sunset");
+const horses = film("sunset-horses", 576, 320, "Group of horse riders crossing the beach at dusk");
+const twoRiders = film("sunset-riders", 576, 324, "Two horse riders on the beach at sunset");
 
 /**
  * The business's evening videos (scripts/process-films.mjs). Filmed on the beach, not in the dunes: the title says so.
- * Five films or three; the first is a tall one (components/trip/TripFilms.tsx).
+ * Five films or three, the first a tall one, or two wide ones (components/trip/TripFilms.tsx).
  */
 export const filmSets = {
   camels: { title: "Sunset on the coast", films: [caravan, camelRide, waves] },
+  horses: { title: "Sunset on the coast", films: [horses, twoRiders] },
   coast: {
     title: "Sunset on the coast",
     films: [
       caravan,
       camelRide,
       waves,
-      film("sunset-horses", 576, 320, "Group of horse riders crossing the beach at dusk"),
-      film("sunset-riders", 576, 324, "Two horse riders on the beach at sunset"),
+      horses,
+      twoRiders,
     ],
   },
 } satisfies Record<string, FilmSet>;
@@ -144,7 +146,7 @@ const EXPERIENCE_PHOTOS: Record<string, { cover: ImageAsset; sides?: ImageAsset[
     stops: { "Helmet on": ownPhotos.crew, "Into the dunes": ownPhotos.redFilm, "Stop at the top": ownPhotos.portrait },
   },
   "camel-riding": { cover: photos.camelBeach, films: filmSets.camels, gallery: [photos.camelShadows, photos.dunesSunset] },
-  "horse-riding": { cover: photos.horses, gallery: [photos.horse] },
+  "horse-riding": { cover: photos.horses, films: filmSets.horses },
   "surf-lessons": { cover: photos.surf, gallery: [photos.taghazout, photos.surfboard] },
   sandboarding: { cover: photos.sandboard, gallery: [photos.dunes, photos.camelShadows] },
 };

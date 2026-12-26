@@ -351,7 +351,6 @@ const photoDescriptions: Record<string, Row> = {
   "Vegetable tagine steaming on a tiled table": ["Tajine de légumes fumant sur une table en zellige", "Tajín de verduras humeante sobre una mesa de azulejos", "طاجين خضار ساخن على طاولة من الزليج"],
   "Two glasses of fresh orange juice": ["Deux verres de jus d’orange frais", "Dos vasos de zumo de naranja natural", "كأسان من عصير البرتقال الطازج"],
   "Surfboard in the shallows at the end of the day": ["Planche de surf au bord de l’eau en fin de journée", "Tabla de surf en la orilla al final del día", "لوح ركمجة في المياه الضحلة آخر النهار"],
-  "Saddled brown horse waiting on the beach": ["Cheval brun sellé sur la plage", "Caballo marrón ensillado en la playa", "حصان بني مسرج ينتظر على الشاطئ"],
   "Two quads riding down the Timlaline dunes at sunset": ["Deux quads dans les dunes de Timlaline au coucher du soleil", "Dos quads bajando las dunas de Timlaline al atardecer", "دراجتا كواد تنزلان كثبان تيملالين عند الغروب"],
   "Rider on a green quad crossing the dunes at dusk": ["Quad vert traversant les dunes au crépuscule", "Quad verde cruzando las dunas al anochecer", "سائق كواد أخضر يعبر الكثبان عند الغسق"],
   "Rider on a red quad waving on a dune track": ["Pilote d’un quad rouge saluant sur une piste de sable", "Piloto de un quad rojo saludando en una pista de arena", "سائق كواد أحمر يلوّح على مسلك رملي"],
