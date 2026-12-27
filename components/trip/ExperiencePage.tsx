@@ -29,7 +29,14 @@ export async function ExperiencePage({ experience: e, others }: { experience: De
   // Without a written plan, the highlights stand in for it.
   const stops: ItineraryStop[] = d.itinerary.length ? d.itinerary : d.highlights.map((title) => ({ title }));
   const van: ImageAsset = { ...photos.ford, alt: translate(i18n.locale, photos.ford.alt) };
-  const steps = excursion && e.pickup && stops.length ? [{ title: t.trip.pickup, description: e.pickup, image: van }, ...stops, { title: t.trip.back }] : stops;
+  const steps = withPickup();
+  function withPickup(): ItineraryStop[] {
+    if (!excursion || !e.pickup || !stops.length) return stops;
+    const day = stops.map((s) => (s.kind === "pickup" ? { ...s, image: van } : s));
+    if (!day.some((s) => s.kind === "pickup")) day.unshift({ title: t.trip.pickup, description: e.pickup, image: van, kind: "pickup" });
+    if (!day.some((s) => s.kind === "dropoff")) day.push({ title: t.trip.back, kind: "dropoff" });
+    return day;
+  }
   const more = excursion ? t.trip.moreExcursions : t.trip.moreActivities;
 
   return (
@@ -43,6 +50,7 @@ export async function ExperiencePage({ experience: e, others }: { experience: De
         facts={
           <>
             {duration(e.duration)}
+            {excursion && e.pickup && ` · ${t.trip.pickupIncluded}`}
             <span className="block">{e.location}</span>
             <InlinePrice pricing={e.pricing} className="block" />
           </>

@@ -39,7 +39,8 @@ trust claims and photography.
 ```
 app/                 (site) public pages in English · [lang]/ the same pages in fr, es, ar · admin/ dashboard · api/ JSON API · uploads/ photo files
 database/            MySQL schema, seed and migrations (import in phpMyAdmin, in order)
-lib/server/          server-only: env, MySQL pool, auth, validation, photos, emails
+lib/server/          server-only: env, MySQL pool, auth, validation, photos, emails; content-updates.ts adds new excursions to a database already in use
+instrumentation.ts   runs those updates once, when the server starts
 components/
   home/              one component per homepage section
   hub/               the listing pages: day trips, activities, transfers

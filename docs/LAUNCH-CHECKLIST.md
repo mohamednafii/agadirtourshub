@@ -23,7 +23,9 @@ All prices are demo data with `confirmed: false`. While unconfirmed, the UI
 shows "From" and hides the per-person basis.
 
 - [ ] Transfers (`data/transfers.ts`): Airport→City 250, Airport→Taghazout 300, Agadir→Essaouira 600, Agadir→Marrakech 900 MAD — per vehicle? which vehicle class?
-- [ ] Excursions (`data/experiences.ts`): Paradise Valley 350, Essaouira 750, Marrakech *on request*, Private driver day 1200 MAD — per person or per group?
+- [ ] Excursions (`data/experiences.ts`), 15 since 27 December 2026. Prices taken from the notes: Paradise Valley 1000 MAD per vehicle, Essaouira 750 per person, city tour 1200 per vehicle, Timlaline at sunset 800 per person (confirmed). Prices set from what other companies in Agadir ask, **to confirm**: dunes & canyons 330, dinner in the dunes 600, goats 220, cable car 330, Taghazout & Aghroud 220, balloon 2720 (per person); Marrakech 2720, Taroudant 1300, Souss-Massa 1300 (per vehicle)
+- [ ] Price to give: Crocoparc + cable car + goats, and Dolphin World (both show "Price on request")
+- [ ] Excursions: every time of the day is a guide. Check them, and what is included: are the Crocoparc, cable car and Dolphin World tickets in the price?
 - [ ] Activities: Quad 400, Camel 200, Horse 300, Surf 200, Sandboarding 300 MAD
 - [ ] Durations, distances and pickup areas for each product
 - [ ] **Activity plans** (`data/activity-pages.ts`): the steps, "included" lists and advice for the 5 activities are drafts, not supplied by the business. Confirm them, or write the real ones in the admin
@@ -50,8 +52,8 @@ What still makes a promise is the FAQ answers (§5).
 Answers marked `confirmed: false` use cautious wording. Confirm and rewrite:
 
 - [ ] Flight delays
-- [ ] Payment timing and methods
-- [ ] Cancellation and changes
+- [x] Payment: nothing online, paid on the day at pickup (asked for on 27 December 2026)
+- [x] Cancellation: free up to 24 hours before pickup, on `/cancellation-policy` and on every trip page (asked for on 27 December 2026). To confirm: what happens after that delay
 - [ ] Luggage
 - [ ] Child seats
 
@@ -68,7 +70,7 @@ pictures: any trip photo uploaded in the admin replaces them automatically. Keep
 the `/credits` page online while CC BY and CC BY-SA photos are in use.
 
 - [ ] **Vans:** the photos show the same models in black, not the company's own vehicles. Replace with photos of the real vans, at least 2400 px wide: the most urgent one
-- [ ] Photos not taken at the place sold: the camel and dune photos are from the Sahara (Erg Chebbi), the sandboarding is in Chile, and the surf, horse and crocodile photos are generic
+- [ ] Photos not taken at the place sold: every photo of a trip is from Morocco, but the dune, sandboarding and tea photos are from the Sahara, the balloons from Marrakech, and the surf lesson from Essaouira. No free photo exists of Dolphin World, the cable car, the Timlaline canyons, Aghroud and the Taghazout skatepark: those steps have no photo, or a view of Agadir. **Send your own**
 - [ ] The quad photos and the video (`assets-src/sunshine`) are the business's own: get the riders' written consent, and ask for the original files (these are 928 px and 464 px wide)
 - [ ] The five evening films of the Timlaline page (three of them also on the camel ride page, two on the horse riding page) (`public/videos/sunset-*.mp4`) show the beach, with camels and horses, not the dunes. They came through WhatsApp (832 px at most): ask the business for the original files and its written OK to use them
 - [ ] Ideally one half-day shoot with real guests (with their written consent) for every product

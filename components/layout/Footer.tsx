@@ -13,6 +13,7 @@ async function CopyrightYear() {
 const SOCIAL_LABELS = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube" } as const;
 
 const legal = [
+  { path: "/cancellation-policy", label: "cancellation" },
   { path: "/privacy", label: "privacy" },
   { path: "/terms", label: "terms" },
   { path: "/credits", label: "credits" },

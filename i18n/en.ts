@@ -27,6 +27,7 @@ export const en = {
     allActivities: "All activities",
     privacy: "Privacy",
     terms: "Terms",
+    cancellation: "Cancellation policy",
     credits: "Photo credits",
     language: "Language",
     currency: "Currency",
@@ -197,7 +198,11 @@ export const en = {
     requestDay: "Request this day",
     requestTransfer: "Request this transfer",
     request: "Request",
-    nothingToPay: "Nothing to pay now",
+    nothingToPay: "Nothing to pay now: you pay on the day",
+    pickupIncluded: "Hotel pickup included",
+    freeCancellation: "Free cancellation",
+    freeUntil: "Free cancellation up to 24 hours before",
+    payLater: "Book now, pay at pickup",
     sendTitle: "Send your request",
     sentTitle: "Request sent",
     dateFirst: "Choose a date first",
@@ -300,13 +305,13 @@ export const en = {
       priceFrom: "{title} from {price}",
       excursions: {
         title: "Agadir Excursions & Private Day Trips",
-        description: "Excursions from Agadir with hotel pickup: Paradise Valley, a day in Essaouira, the Timlalin dunes at sunset and an Agadir city tour. Clear prices.",
+        description: "Excursions from Agadir with hotel pickup: Marrakech, Essaouira, Paradise Valley, the Timlalin dunes, Crocoparc and more. Free cancellation, clear prices.",
         heading: "Excursions from Agadir",
-        intro: "Rock pools in Paradise Valley, dunes at sunset, or a whole day in Essaouira. A driver picks you up at your hotel in Agadir or Taghazout.",
+        intro: "Rock pools in Paradise Valley, dunes at sunset, or a whole day in Marrakech or Essaouira. A driver picks you up at your hotel in Agadir or Taghazout.",
         faq: {
           best: {
             q: "What are the best day trips from Agadir?",
-            a: "Paradise Valley for a swim between the palms, Essaouira for its medina and blue fishing boats, the Timlalin dunes for the sunset. Short of time? The Agadir city tour takes half a day.",
+            a: "Paradise Valley for a swim between the palms, Essaouira for its medina and blue fishing boats, Marrakech for its souks, the Timlalin dunes for the sunset. Short of time? The Agadir city tour takes three hours.",
           },
           paradise: {
             q: "How far is Paradise Valley from Agadir?",
@@ -318,11 +323,15 @@ export const en = {
           },
           marrakech: {
             q: "Is a day trip from Agadir to Marrakech possible?",
-            a: "It is, but it is a long one: {km} km and about {time} each way. Staying a night makes it easier. We drive you there, and back if you like, in a private van.",
+            a: "It is, but it is a long one: {km} km and about {time} each way. Our Marrakech day trip leaves early in the morning and brings you back in the evening, with six hours or so in the city.",
           },
           pickup: {
             q: "Do you pick us up at our hotel?",
             a: "Yes, in Agadir and in Taghazout. Give us the name of your hotel when you send your request.",
+          },
+          cancel: {
+            q: "Can I cancel an excursion for free?",
+            a: "Yes, up to 24 hours before pickup. Nothing is paid online: you pay on the day of the trip.",
           },
         },
       },
@@ -350,7 +359,7 @@ export const en = {
           },
           children: {
             q: "What can you do in Agadir with children?",
-            a: "The camel ride, the beach and Crocoparc, which is part of our city tour. Give us the children’s ages: we confirm the limits and prices for each activity.",
+            a: "The camel ride, the beach, Crocoparc, the cable car and the dolphin show at Dolphin World. Give us the children’s ages: we confirm the limits and prices for each activity.",
           },
         },
       },
@@ -383,6 +392,19 @@ export const en = {
       title: "Say hello",
       text: "Tell us where you want to go. We usually reply within a few hours.",
       whatsapp: "Hello AgadirToursHub, ",
+    },
+    cancellation: {
+      description: "Free cancellation up to 24 hours before pickup, for excursions, activities and transfers in Agadir. What happens after that, and if we have to cancel.",
+      intro: "Plans change. These rules are the same for every excursion, activity and transfer.",
+      rules: {
+        free: { title: "Up to 24 hours before pickup", text: "You cancel for free. Reply to your confirmation email or write to us, with your booking reference." },
+        late: { title: "Less than 24 hours before", text: "Tell us as soon as you can and we look for another time or another day with you. Nothing was paid in advance, so there is nothing to refund." },
+        absent: { title: "If you are not at the meeting point", text: "If we cannot find you or reach you within 30 minutes of the pickup time, the booking is cancelled." },
+        us: { title: "If we have to cancel", text: "Bad weather or a closed site can stop a trip. We tell you as early as possible, offer you another date, and you owe nothing." },
+        flight: { title: "If your flight is late", text: "A late flight is not a cancellation. With your flight number, your driver plans around the real landing time." },
+        pay: { title: "Payment", text: "Nothing is paid online. You pay on the day of the trip, at pickup." },
+      },
+      contact: "Write to us",
     },
     credits: {
       title: "Photo credits",

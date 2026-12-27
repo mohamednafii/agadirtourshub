@@ -17,7 +17,8 @@ const site = process.argv[2];
 const live = site ? await (await fetch(new URL("/api/public/catalog", site))).json() : { excursions: [], activities: [], transfers: [] };
 
 const texts = new Map();
-const add = (where, ...list) => list.flat().forEach((t) => t && texts.set(t, where));
+// "10:15" is written the same way everywhere.
+const add = (where, ...list) => list.flat().forEach((t) => t && !/^\d{1,2}:\d{2}$/.test(t) && texts.set(t, where));
 
 for (const e of [...excursions, ...activities, ...live.excursions, ...live.activities]) {
   const d = e.details;

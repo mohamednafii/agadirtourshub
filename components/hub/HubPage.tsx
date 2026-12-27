@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Faq } from "@/components/ui/Faq";
@@ -25,6 +26,14 @@ export async function HubPage({ hub, children }: { hub: HubId; children: ReactNo
       <header className="gutter pb-10 pt-10 md:pb-14 md:pt-12">
         <h1 className="type-poster text-[clamp(3.5rem,8.6vw,10rem)] max-md:max-w-[11ch]">{heading}</h1>
         <p className="mt-7 max-w-[62ch] text-xl leading-relaxed text-ink-muted md:mt-9">{intro}</p>
+        <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-2 text-[17px] font-medium">
+          {[t.trip.payLater, t.trip.freeCancellation, ...(hub === "excursions" ? [t.trip.pickupIncluded] : [])].map((text) => (
+            <li key={text} className="flex items-center gap-2">
+              <Check className="size-[18px] shrink-0" strokeWidth={2} aria-hidden />
+              {text}
+            </li>
+          ))}
+        </ul>
       </header>
 
       {children}

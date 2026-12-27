@@ -20,6 +20,7 @@ export const fr: Dictionary = {
     allActivities: "Toutes les activités",
     privacy: "Confidentialité",
     terms: "Conditions",
+    cancellation: "Conditions d’annulation",
     credits: "Crédits photo",
     language: "Langue",
     currency: "Devise",
@@ -189,7 +190,11 @@ export const fr: Dictionary = {
     requestDay: "Demander cette date",
     requestTransfer: "Demander ce transfert",
     request: "Demander",
-    nothingToPay: "Rien à payer maintenant",
+    nothingToPay: "Rien à payer maintenant : vous payez le jour même",
+    pickupIncluded: "Prise en charge à l’hôtel incluse",
+    freeCancellation: "Annulation gratuite",
+    freeUntil: "Annulation gratuite jusqu’à 24 h avant",
+    payLater: "Réservez maintenant, payez au départ",
     sendTitle: "Envoyez votre demande",
     sentTitle: "Demande envoyée",
     dateFirst: "Choisissez d’abord une date",
@@ -266,7 +271,7 @@ export const fr: Dictionary = {
       tagline: "Explorez Agadir et au-delà",
       title: "Excursions à Agadir, activités et transfert aéroport | AgadirToursHub",
       description:
-        "Excursions au départ d’Agadir, quad, balade à dos de chameau, cours de surf et transfert aéroport vers Agadir et Taghazout. Prix clairs, chauffeurs et guides locaux.",
+        "Excursions au départ d’Agadir, quad, balade à dos de chameau, surf et transfert aéroport vers Agadir et Taghazout. Prix clairs, chauffeurs et guides locaux.",
       keywords: ["transfert aéroport Agadir", "transfert privé Agadir", "chauffeur privé Agadir", "excursions Agadir", "que faire à Agadir", "transfert Taghazout"],
       home: "Accueil",
       excursion: "{title}, au départ d’Agadir",
@@ -285,13 +290,13 @@ export const fr: Dictionary = {
       priceFrom: "{title} dès {price}",
       excursions: {
         title: "Excursions à Agadir : Paradise Valley, Essaouira, dunes",
-        description: "Excursions au départ d’Agadir : Vallée du Paradis (Paradise Valley), Essaouira, dunes de Timlaline au coucher du soleil, visite d’Agadir. Départ de l’hôtel.",
+        description: "Excursions au départ d’Agadir : Marrakech, Essaouira, Vallée du Paradis (Paradise Valley), dunes de Timlaline, Crocoparc. Départ de l’hôtel, annulation offerte.",
         heading: "Excursions à Agadir",
-        intro: "Les piscines naturelles de la Vallée du Paradis, les dunes au coucher du soleil, ou une journée entière à Essaouira. Un chauffeur vient vous chercher à votre hôtel, à Agadir ou à Taghazout.",
+        intro: "Les piscines naturelles de la Vallée du Paradis, les dunes au coucher du soleil, ou une journée entière à Marrakech ou à Essaouira. Un chauffeur vient vous chercher à votre hôtel, à Agadir ou à Taghazout.",
         faq: {
           best: {
             q: "Quelles excursions faire au départ d’Agadir ?",
-            a: "La Vallée du Paradis pour se baigner entre les palmiers, Essaouira pour sa médina et ses barques bleues, les dunes de Timlaline pour le coucher du soleil. Peu de temps ? La visite d’Agadir prend une demi-journée.",
+            a: "La Vallée du Paradis pour se baigner entre les palmiers, Essaouira pour sa médina et ses barques bleues, Marrakech pour ses souks, les dunes de Timlaline pour le coucher du soleil. Peu de temps ? La visite d’Agadir prend trois heures.",
           },
           paradise: {
             q: "À quelle distance d’Agadir se trouve Paradise Valley ?",
@@ -303,11 +308,15 @@ export const fr: Dictionary = {
           },
           marrakech: {
             q: "Peut-on aller d’Agadir à Marrakech dans la journée ?",
-            a: "Oui, mais la journée est longue : {km} km et environ {time} de route par trajet. C’est plus agréable en dormant une nuit sur place. Nous vous conduisons, et vous ramenons si vous voulez, en van privé.",
+            a: "Oui, mais la journée est longue : {km} km et environ {time} de route par trajet. Notre journée à Marrakech part tôt le matin et vous ramène le soir, avec environ six heures sur place.",
           },
           pickup: {
             q: "Venez-vous nous chercher à l’hôtel ?",
             a: "Oui, à Agadir et à Taghazout. Indiquez le nom de votre hôtel dans votre demande.",
+          },
+          cancel: {
+            q: "Peut-on annuler une excursion gratuitement ?",
+            a: "Oui, jusqu’à 24 heures avant le départ. Rien ne se paie en ligne : vous payez le jour de la sortie.",
           },
         },
       },
@@ -335,7 +344,7 @@ export const fr: Dictionary = {
           },
           children: {
             q: "Que faire à Agadir avec des enfants ?",
-            a: "La balade à dromadaire, la plage et Crocoparc, au programme de notre visite d’Agadir. Donnez-nous l’âge des enfants : nous confirmons les limites et les prix pour chaque activité.",
+            a: "La balade à dromadaire, la plage, Crocoparc, le téléphérique et le spectacle de dauphins de Dolphin World. Donnez-nous l’âge des enfants : nous confirmons les limites et les prix pour chaque activité.",
           },
         },
       },
@@ -368,6 +377,19 @@ export const fr: Dictionary = {
       title: "Écrivez-nous",
       text: "Dites-nous où vous voulez aller. Nous répondons en général en quelques heures.",
       whatsapp: "Bonjour AgadirToursHub, ",
+    },
+    cancellation: {
+      description: "Annulation gratuite jusqu’à 24 heures avant le départ, pour les excursions, les activités et les transferts à Agadir. Et ce qui se passe après ce délai.",
+      intro: "Les projets changent. Les règles sont les mêmes pour toutes les excursions, activités et transferts.",
+      rules: {
+        free: { title: "Jusqu’à 24 heures avant le départ", text: "Vous annulez gratuitement. Répondez à votre email de confirmation ou écrivez-nous, avec la référence de votre réservation." },
+        late: { title: "Moins de 24 heures avant", text: "Prévenez-nous dès que possible : nous cherchons avec vous une autre heure ou un autre jour. Rien n’a été payé à l’avance, il n’y a donc rien à rembourser." },
+        absent: { title: "Si vous n’êtes pas au rendez-vous", text: "Si nous ne vous trouvons pas et n’arrivons pas à vous joindre dans les 30 minutes qui suivent l’heure prévue, la réservation est annulée." },
+        us: { title: "Si c’est nous qui annulons", text: "Le mauvais temps ou un site fermé peuvent empêcher une sortie. Nous vous prévenons au plus tôt, nous vous proposons une autre date et vous ne devez rien." },
+        flight: { title: "Si votre vol a du retard", text: "Un vol en retard n’est pas une annulation. Avec votre numéro de vol, le chauffeur s’adapte à l’heure réelle d’atterrissage." },
+        pay: { title: "Paiement", text: "Rien ne se paie en ligne. Vous payez le jour de la sortie, au départ." },
+      },
+      contact: "Nous écrire",
     },
     credits: {
       title: "Crédits photo",

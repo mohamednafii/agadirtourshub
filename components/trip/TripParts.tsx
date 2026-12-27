@@ -1,3 +1,4 @@
+import { House, MapPin, Van } from "lucide-react";
 import type { ReactNode } from "react";
 import { Photo } from "@/components/ui/Photo";
 import { cn } from "@/lib/cn";
@@ -14,7 +15,9 @@ import type { TripSubject } from "./subject";
  * instead of being enlarged to the width of the page.
  */
 export async function TripFrame({ image, sides = [], title, facts, subject, children }: { image: ImageAsset | null; sides?: ImageAsset[]; title: ReactNode; facts: ReactNode; subject: TripSubject; children: ReactNode }) {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
+  // A long name in the big letters would climb over the menu, sooner in Arabic: its letters are wider and taller.
+  const long = typeof title === "string" && title.length > (locale === "ar" ? 22 : 32);
   return (
     <>
       <header className="relative isolate -mt-16 flex h-[62svh] max-h-[960px] min-h-[420px] flex-col justify-end overflow-hidden bg-ink md:-mt-20 lg:h-[82svh] lg:min-h-[600px]">
@@ -34,7 +37,7 @@ export async function TripFrame({ image, sides = [], title, facts, subject, chil
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
         <div className={cn("gutter pb-8 text-white md:pb-14 lg:pe-[500px]", sides.length > 0 && "lg:pb-10")}>
           {/* Next to each other, the tall photos have their subject in the middle: keep the text low. */}
-          <h1 className={cn("type-poster max-w-[12ch] text-[clamp(3.25rem,8.4vw,8.5rem)] text-white", sides.length > 0 && "lg:text-[clamp(4rem,5.6vw,6.5rem)]")}>{title}</h1>
+          <h1 className={cn("type-poster text-white", long ? "max-w-[18ch] text-[clamp(2.75rem,5.8vw,6.5rem)]" : "max-w-[12ch] text-[clamp(3.25rem,8.4vw,8.5rem)]", sides.length > 0 && "lg:text-[clamp(4rem,5.6vw,6.5rem)]")}>{title}</h1>
           <p className={cn("mt-6 text-[17px] font-medium leading-relaxed md:mt-8 md:text-xl", sides.length > 0 && "lg:mt-5 lg:[&>span]:ms-6 lg:[&>span]:inline")}>{facts}</p>
         </div>
       </header>
@@ -67,7 +70,11 @@ export async function TripLead({ paragraphs }: { paragraphs: string[] }) {
   );
 }
 
-/** The plan, step by step, each with its photo. */
+const SIGNS = { pickup: Van, dropoff: House, stop: MapPin };
+
+/**
+ * The plan of the day on one line, from the pickup to the way back: the time, the place and its photo.
+ */
 export function TripSteps({ title, note, steps }: { title: string; note?: string; steps: ItineraryStop[] }) {
   if (!steps.length) return null;
   return (
@@ -76,24 +83,43 @@ export function TripSteps({ title, note, steps }: { title: string; note?: string
         {title}
       </h2>
       {note && <p className="mt-4 text-[17px] text-ink-muted">{note}</p>}
-      <ol className="mt-8 md:mt-12">
-        {steps.map((s, i) => (
-          <li
-            key={`${s.title}-${i}`}
-            className={cn("border-t border-line", s.image ? "grid gap-5 py-6 sm:grid-cols-[1.2fr_1fr] sm:items-center sm:gap-10 sm:py-0" : "py-7 sm:py-9")}
-          >
-            {s.image && (
-              <div className="relative aspect-[4/3] overflow-hidden bg-sand-200">
-                <Photo image={s.image} sizes="(min-width: 1024px) 40vw, (min-width: 640px) 55vw, 100vw" />
+      <ol className="mt-9 md:mt-14">
+        {steps.map((s, i) => {
+          const last = i === steps.length - 1;
+          const Sign = SIGNS[s.kind ?? "stop"];
+          // "10:15" goes in front of the name; a moment ("Sunset") stays above it.
+          const clock = s.time && /\d/.test(s.time);
+          return (
+            <li key={`${s.title}-${i}`} className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-x-4 sm:gap-x-7">
+              {steps.length > 1 && (
+                <span aria-hidden className={cn("absolute start-[20px] w-1 bg-brand", i === 0 ? "top-[22px]" : "top-0", last ? "h-[22px]" : "bottom-0")} />
+              )}
+              <span aria-hidden className={cn("relative flex size-11 items-center justify-center rounded-full border-[3px] border-brand", s.kind ? "bg-brand text-white" : "bg-white text-ink")}>
+                <Sign className="size-5" strokeWidth={1.75} />
+              </span>
+              <div className={cn(!last && "pb-11 md:pb-14", s.image && "sm:grid sm:grid-cols-[1fr_1.05fr] sm:gap-8")}>
+                <div>
+                  {s.time && !clock && <p className="mb-1 text-[15px] text-ink-muted">{s.time}</p>}
+                  <h3 className="type-heading pt-1.5">
+                    {clock && (
+                      <>
+                        <span className="tabular-nums">{s.time}</span>
+                        <span aria-hidden> — </span>
+                      </>
+                    )}
+                    {s.title}
+                  </h3>
+                  {s.description && <p className="mt-2 max-w-[46ch] text-[17px] leading-relaxed text-ink-muted">{s.description}</p>}
+                </div>
+                {s.image && (
+                  <div className="relative mt-5 aspect-[3/2] overflow-hidden bg-sand-200 sm:mt-0">
+                    <Photo image={s.image} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 90vw" />
+                  </div>
+                )}
               </div>
-            )}
-            <div>
-              {s.time && <p className="mb-2 text-[15px] text-ink-muted">{s.time}</p>}
-              <h3 className="type-heading">{s.title}</h3>
-              {s.description && <p className="mt-2.5 max-w-[46ch] text-[17px] leading-relaxed text-ink-muted">{s.description}</p>}
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
@@ -104,7 +130,7 @@ export async function TripFacts({ lists }: { lists: { title: string; items?: str
   if (!shown.length) return null;
   const { t } = await getI18n();
   return (
-    <section aria-label={t.trip.practical} className="grid gap-10 border-t border-line pt-12 sm:grid-cols-2 xl:grid-cols-3">
+    <section aria-label={t.trip.practical} className="mt-16 grid gap-10 border-t border-line pt-12 sm:grid-cols-2 md:mt-20 xl:grid-cols-3">
       {shown.map((l) => (
         <div key={l.title}>
           <h2 className="type-heading">{l.title}</h2>

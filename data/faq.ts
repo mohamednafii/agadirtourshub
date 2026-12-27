@@ -35,7 +35,7 @@ export const faqItems: FaqItem[] = [
     category: "payments",
     question: "When and how do I pay?",
     answer:
-      "Payment options and timing are shown clearly before you confirm a booking. You will never be charged during a search.",
+      "Nothing is paid online. We confirm the price with you first, then you pay on the day of the trip, at pickup.",
     confirmed: false,
   },
   {
@@ -43,7 +43,7 @@ export const faqItems: FaqItem[] = [
     category: "cancellations",
     question: "Can I cancel or change my booking?",
     answer:
-      "Cancellation and change conditions depend on the service and are shown before you confirm. If your plans change, contact our support team as early as possible and we will help.",
+      "Yes. You cancel for free up to 24 hours before pickup. After that, write to us as soon as you can and we look for another time or another day with you.",
     confirmed: false,
   },
   {

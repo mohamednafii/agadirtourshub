@@ -19,7 +19,7 @@ interface ExperienceCardProps {
 
 /** A tall photo, a name, and the two facts people choose by. The whole card is the link. */
 export async function ExperienceCard({ experience: e, sizes, listName, frameClassName = "aspect-[3/4]", priority }: ExperienceCardProps) {
-  const { duration, href } = await getI18n();
+  const { t, duration, href } = await getI18n();
   const item = { id: e.id, name: e.title, list: listName, category: e.type };
 
   return (
@@ -44,8 +44,9 @@ export async function ExperienceCard({ experience: e, sizes, listName, frameClas
       </h3>
       <p className="mt-1 flex justify-between gap-4 text-[15px] text-ink-muted">
         <span>{duration(e.duration)}</span>
-        <InlinePrice pricing={e.pricing} />
+        <InlinePrice pricing={e.pricing} className="text-end" />
       </p>
+      {e.type === "excursion" && e.pickup && <p className="text-[15px] text-ink-muted">{t.trip.pickupIncluded}</p>}
     </article>
   );
 }

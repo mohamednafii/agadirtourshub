@@ -125,6 +125,8 @@ export interface ItineraryStop {
   description?: string;
   /** Optional time or moment label, e.g. "3:00 pm" or "Sunset". */
   time?: string;
+  /** Where the guest is picked up or dropped off. Set by lib/catalog/stops.ts, not stored in the database. */
+  kind?: "pickup" | "dropoff";
   /** Set by the photo layer (data/photos.ts), not stored in the database. */
   image?: ImageAsset;
 }
@@ -135,7 +137,7 @@ export interface ExperienceDetails {
   overview: string[];
   /** Activities or highlights, shown as a checklist. */
   highlights: string[];
-  /** Stops in order. The guest's pickup point is added automatically. */
+  /** Stops in order. The pickup and the way back are added when they are not in the list. */
   itinerary: ItineraryStop[];
   included: string[];
   notIncluded?: string[];

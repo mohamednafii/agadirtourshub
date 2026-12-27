@@ -20,6 +20,7 @@ export const es: Dictionary = {
     allActivities: "Todas las actividades",
     privacy: "Privacidad",
     terms: "Condiciones",
+    cancellation: "Política de cancelación",
     credits: "Créditos de las fotos",
     language: "Idioma",
     currency: "Moneda",
@@ -189,7 +190,11 @@ export const es: Dictionary = {
     requestDay: "Solicitar este día",
     requestTransfer: "Solicitar este traslado",
     request: "Solicitar",
-    nothingToPay: "Ahora no pagas nada",
+    nothingToPay: "Ahora no pagas nada: pagas el mismo día",
+    pickupIncluded: "Recogida en el hotel incluida",
+    freeCancellation: "Cancelación gratuita",
+    freeUntil: "Cancelación gratuita hasta 24 horas antes",
+    payLater: "Reserva ahora, paga al salir",
     sendTitle: "Envía tu solicitud",
     sentTitle: "Solicitud enviada",
     dateFirst: "Elige primero una fecha",
@@ -285,13 +290,13 @@ export const es: Dictionary = {
       priceFrom: "{title} desde {price}",
       excursions: {
         title: "Excursiones desde Agadir: Paradise Valley y Essaouira",
-        description: "Excursiones desde Agadir con recogida en el hotel: Paradise Valley, un día en Essaouira, las dunas de Timlaline al atardecer y visita de Agadir. Precios claros.",
+        description: "Excursiones desde Agadir con recogida en el hotel: Marrakech, Essaouira, Paradise Valley, dunas de Timlaline, Crocoparc. Cancelación gratuita.",
         heading: "Excursiones desde Agadir",
-        intro: "Las pozas naturales de Paradise Valley, las dunas al atardecer o un día entero en Essaouira. Un conductor te recoge en tu hotel de Agadir o Taghazout.",
+        intro: "Las pozas naturales de Paradise Valley, las dunas al atardecer o un día entero en Marrakech o Essaouira. Un conductor te recoge en tu hotel de Agadir o Taghazout.",
         faq: {
           best: {
             q: "¿Qué excursiones hacer desde Agadir?",
-            a: "Paradise Valley para bañarte entre palmeras, Essaouira por su medina y sus barcas azules, y las dunas de Timlaline para ver el atardecer. ¿Tienes poco tiempo? La visita de Agadir dura medio día.",
+            a: "Paradise Valley para bañarte entre palmeras, Essaouira por su medina y sus barcas azules, Marrakech por sus zocos y las dunas de Timlaline para ver el atardecer. ¿Tienes poco tiempo? La visita de Agadir dura tres horas.",
           },
           paradise: {
             q: "¿A qué distancia está Paradise Valley de Agadir?",
@@ -303,11 +308,15 @@ export const es: Dictionary = {
           },
           marrakech: {
             q: "¿Se puede ir de Agadir a Marrakech en un día?",
-            a: "Sí, pero el día es largo: {km} km y unas {time} por trayecto. Es más cómodo si duermes allí una noche. Te llevamos, y te traemos de vuelta si quieres, en furgoneta privada.",
+            a: "Sí, pero el día es largo: {km} km y unas {time} por trayecto. Nuestra excursión a Marrakech sale temprano y te trae de vuelta por la noche, con unas seis horas en la ciudad.",
           },
           pickup: {
             q: "¿Nos recogéis en el hotel?",
             a: "Sí, en Agadir y en Taghazout. Escribe el nombre de tu hotel en la solicitud.",
+          },
+          cancel: {
+            q: "¿Puedo cancelar una excursión gratis?",
+            a: "Sí, hasta 24 horas antes de la salida. No se paga nada en línea: pagas el día de la excursión.",
           },
         },
       },
@@ -335,7 +344,7 @@ export const es: Dictionary = {
           },
           children: {
             q: "¿Qué hacer en Agadir con niños?",
-            a: "El paseo en camello, la playa y Crocoparc, que forma parte de nuestra visita de Agadir. Dinos la edad de los niños: confirmamos los límites y los precios de cada actividad.",
+            a: "El paseo en camello, la playa, Crocoparc, el teleférico y el espectáculo de delfines de Dolphin World. Dinos la edad de los niños: confirmamos los límites y los precios de cada actividad.",
           },
         },
       },
@@ -368,6 +377,19 @@ export const es: Dictionary = {
       title: "Escríbenos",
       text: "Cuéntanos adónde quieres ir. Solemos responder en unas horas.",
       whatsapp: "Hola AgadirToursHub, ",
+    },
+    cancellation: {
+      description: "Cancelación gratuita hasta 24 horas antes de la salida, para excursiones, actividades y traslados en Agadir. Y qué pasa después de ese plazo.",
+      intro: "Los planes cambian. Las reglas son las mismas para todas las excursiones, actividades y traslados.",
+      rules: {
+        free: { title: "Hasta 24 horas antes de la salida", text: "Cancelas gratis. Responde al correo de confirmación o escríbenos con la referencia de tu reserva." },
+        late: { title: "Menos de 24 horas antes", text: "Avísanos cuanto antes y buscamos contigo otra hora u otro día. No has pagado nada por adelantado, así que no hay nada que devolver." },
+        absent: { title: "Si no estás en el punto de encuentro", text: "Si no te encontramos ni logramos hablar contigo en los 30 minutos siguientes a la hora prevista, la reserva queda cancelada." },
+        us: { title: "Si cancelamos nosotros", text: "El mal tiempo o un sitio cerrado pueden impedir una salida. Te avisamos lo antes posible, te ofrecemos otra fecha y no debes nada." },
+        flight: { title: "Si tu vuelo se retrasa", text: "Un vuelo con retraso no es una cancelación. Con tu número de vuelo, el conductor se adapta a la hora real de aterrizaje." },
+        pay: { title: "Pago", text: "No se paga nada en línea. Pagas el día de la excursión, a la salida." },
+      },
+      contact: "Escríbenos",
     },
     credits: {
       title: "Créditos de las fotos",

@@ -32,5 +32,7 @@ export default async function Page({ params }: PageProps<"/excursions/[slug]">) 
   const catalog = await getCatalog(await getLocale());
   const e = getExperiencePage(catalog, "excursion", slug);
   if (!e) notFound();
-  return <ExperiencePage experience={e} others={catalog.excursions.filter((x) => x.id !== e.id)} />;
+  // The trips that come after this one in the list, then back to the first.
+  const at = catalog.excursions.findIndex((x) => x.id === e.id);
+  return <ExperiencePage experience={e} others={[...catalog.excursions.slice(at + 1), ...catalog.excursions.slice(0, at)]} />;
 }

@@ -50,12 +50,8 @@ export function createI18n<T extends ClientDictionary>(locale: Locale, t: T) {
       ? `${integer.format(Math.round(amount))}\u00a0${t.units.mad}`
       : new Intl.NumberFormat(intl, { style: "currency", currency, currencyDisplay: "narrowSymbol", maximumFractionDigits: 0, useGrouping: true }).format(Math.round(amount));
 
-  /** "per vehicle"; null while the business has not confirmed how the price applies. */
-  const basis = (p: Pricing) => {
-    if (p.basis === "per_vehicle") return t.price.perVehicle;
-    if (!p.confirmed) return null;
-    return p.basis === "per_person" ? t.price.perPerson : t.price.perGroup;
-  };
+  /** "per vehicle", "per person" or "per group". */
+  const basis = (p: Pricing) => ({ per_vehicle: t.price.perVehicle, per_person: t.price.perPerson, per_group: t.price.perGroup })[p.basis];
 
   /** "From 1,000 MAD per vehicle", in MAD: for texts that every visitor reads the same (search results). */
   const priceText = (p: Pricing) => {

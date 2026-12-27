@@ -110,6 +110,14 @@ Ouvrez `https://votre-domaine/api/health` :
 - `{"ok":false,"database":"unreachable"}` : vérifiez `DB_HOST=127.0.0.1`, le nom
   de la base, l'utilisateur et le mot de passe, puis cliquez sur **Redémarrer**.
 
+### Les nouvelles excursions livrées avec le site
+
+Quand une nouvelle version du site apporte des excursions, elle les ajoute
+elle-même à la base, une seule fois, au premier démarrage
+(`lib/server/content-updates.ts`). Rien à importer. Elle ne touche jamais aux prix
+ni aux textes que vous avez modifiés dans l'admin. Le journal de l'application
+affiche alors `[content] ... applied.`
+
 ## 6. Créer le compte admin
 
 Il n'y a pas d'inscription publique : le compte se crée une seule fois, depuis

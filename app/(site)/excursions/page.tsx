@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TripStage } from "@/components/cards/TripStage";
+import { TripGrid } from "@/components/cards/TripGrid";
 import { HubPage } from "@/components/hub/HubPage";
 import { getCatalog } from "@/lib/catalog/server";
 import { getLocale } from "@/lib/i18n/server";
@@ -13,7 +13,7 @@ export default async function ExcursionsPage() {
   const { excursions } = await getCatalog(await getLocale());
   return (
     <HubPage hub="excursions">
-      <TripStage trips={excursions} listName="Day trips" />
+      <TripGrid trips={excursions} listName="Day trips" />
     </HubPage>
   );
 }

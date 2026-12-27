@@ -1,5 +1,7 @@
 "use client";
 
+import { Check } from "lucide-react";
+import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { useTripPlan } from "@/hooks/useTripPlan";
@@ -27,7 +29,7 @@ function LivePanel({ subject }: { subject: TripSubject }) {
 }
 
 function PanelView({ subject, plan, onChange }: { subject: TripSubject; plan: ReturnType<typeof readPlan>; onChange: (patch: Partial<typeof plan>) => void }) {
-  const { t } = useI18n();
+  const { t, href } = useI18n();
   const [open, setOpen] = useState<TripField>(null);
   const missing = planErrors(plan, t.trip);
   const ready = !missing.date && !missing.return;
@@ -44,7 +46,18 @@ function PanelView({ subject, plan, onChange }: { subject: TripSubject; plan: Re
       >
         {!ready ? (missing.date ? t.fields.chooseDate : t.trip.chooseReturn) : subject.kind === "transfer" ? t.trip.requestTransfer : t.trip.requestDay}
       </button>
-      <p className="mt-3 text-center text-[13px] text-ink-muted">{t.trip.nothingToPay}</p>
+      <ul className="mt-5 space-y-2 text-[15px] leading-snug text-ink-muted">
+        <li className="flex gap-2.5">
+          <Check className="mt-px size-[18px] shrink-0 text-ink" strokeWidth={2} aria-hidden />
+          <Link href={href("/cancellation-policy")} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+            {t.trip.freeUntil}
+          </Link>
+        </li>
+        <li className="flex gap-2.5">
+          <Check className="mt-px size-[18px] shrink-0 text-ink" strokeWidth={2} aria-hidden />
+          {t.trip.nothingToPay}
+        </li>
+      </ul>
     </>
   );
 }

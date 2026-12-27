@@ -22,6 +22,7 @@ export const routes: AppRoute[] = [
   ...HUBS.map((h) => ({ path: h.path, published: true, priority: 0.9, changeFrequency: "weekly" as const })),
   ...destinations.map((d) => ({ path: `/destinations/${d.slug}`, published: false, priority: 0.7, changeFrequency: "monthly" as const })),
   { path: "/contact", published: true, priority: 0.5, changeFrequency: "yearly" },
+  { path: "/cancellation-policy", published: true, priority: 0.3, changeFrequency: "yearly" },
   { path: "/credits", published: true, priority: 0.1, changeFrequency: "yearly" },
   { path: "/privacy", published: false, priority: 0.2, changeFrequency: "yearly" },
   { path: "/terms", published: false, priority: 0.2, changeFrequency: "yearly" },

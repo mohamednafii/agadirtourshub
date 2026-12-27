@@ -124,21 +124,25 @@ async function buildPhotos() {
  * Editorial photography (public domain / CC BY — sources and credits in
  * data/photos.ts). Capped at 2880 px; light tone adjustments only.
  */
-async function buildEditorial(one) {
+async function buildEditorial(only = []) {
   const dir = src("editorial");
-  if (!one) await fs.rm(out("editorial"), { recursive: true, force: true });
+  if (!only.length) await fs.rm(out("editorial"), { recursive: true, force: true });
   const tone = {
     "paradise-valley-pool": { brightness: 1.22, saturation: 1.04 },
-    "souk-spices": { saturation: 0.88 },
     dunes: { saturation: 0.86 },
     "dunes-shadows": { saturation: 0.86 },
     "taghazout-boats": { saturation: 0.92 },
     "taghazout-camel": { saturation: 0.92 },
-    sandboarding: { saturation: 1.12, brightness: 0.98 },
+    "moroccan-tagine": { saturation: 0.78 },
+    "desert-tea": { saturation: 0.92 },
+    "tamri-dunes": { saturation: 1.3, brightness: 1.08 },
+    "taroudant-walls": { saturation: 0.88 },
+    "taroudant-souk": { saturation: 0.86 },
+    "taroudant-spices": { saturation: 0.86 },
   };
   for (const file of (await fs.readdir(dir)).sort()) {
     const name = path.parse(file).name;
-    if (one && name !== one) continue;
+    if (only.length && !only.includes(name)) continue;
     const target = out("editorial", `${name}.webp`);
     await ensureDir(target);
     const info = await sharp(path.join(dir, file))
@@ -212,10 +216,10 @@ async function buildHeroCutout() {
 
 // `npm run images -- logo` rebuilds the logo files and icons.
 // `npm run images -- client` rebuilds the business's own photos.
-// `npm run images -- editorial [name]` rebuilds only the editorial set, or one photo of it.
-const only = process.argv[2];
+// `npm run images -- editorial [names]` rebuilds only the editorial set, or some photos of it.
+const [only, ...names] = process.argv.slice(2);
 if (!only || only === "logo") await buildLogos();
 if (!only) await buildPhotos();
 if (!only || only === "client") await buildClient();
-if (!only || only === "editorial") await buildEditorial(process.argv[3]);
-if (!only || only === "editorial" || only === "cutout") await buildHeroCutout();
+if (!only || only === "editorial") await buildEditorial(names);
+if (!only || only === "cutout" || (only === "editorial" && (!names.length || names.includes("camel-riders-dust")))) await buildHeroCutout();

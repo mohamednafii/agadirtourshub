@@ -36,13 +36,14 @@ export async function TransferPage({ route: r, slug, others }: { route: Transfer
       title: copy.driver,
       description: fromAirport ? copy.driverAirport : fill(copy.driverHotel, { place: r.fromLabel }),
       image: photo(photos.ford),
+      kind: "pickup",
     },
     {
       title: time ? fill(copy.roadTime, { time }) : copy.road,
       description: `${listed?.distanceKm ? `${fill(copy.distance, { n: listed.distanceKm })} ` : ""}${copy.justYou}`,
       image: photo(photos.peugeot),
     },
-    { title: r.toLabel, description: toAirport ? copy.terminal : copy.door, image: photo(photos.peugeotRear) },
+    { title: r.toLabel, description: toAirport ? copy.terminal : copy.door, image: photo(photos.peugeotRear), ...(toAirport ? {} : { kind: "dropoff" as const }) },
   ];
 
   return (

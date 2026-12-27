@@ -7,9 +7,10 @@ import { env } from "@/lib/server/env";
 import { loadPublicCatalog } from "@/lib/server/experiences";
 import { staticCatalog, type Catalog, type TripCatalog } from "./index";
 import { localizeCatalog } from "./localize";
+import { withStopKinds } from "./stops";
 
 /** The built-in page texts and photos fill whatever the business has not provided yet. */
-const complete = (catalog: TripCatalog): Catalog => ({ ...withEditorialPhotos(withPages(catalog)), regions, locations });
+const complete = (catalog: TripCatalog): Catalog => ({ ...withEditorialPhotos(withStopKinds(withPages(catalog))), regions, locations });
 
 /** The published catalogue, in the language of the page. */
 export async function getCatalog(locale: Locale): Promise<Catalog> {
