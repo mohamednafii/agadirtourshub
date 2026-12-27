@@ -8,7 +8,8 @@ interface HeaderPopoverProps {
   trigger: ReactNode;
   /** Accessible name when the trigger has no visible text. */
   triggerLabel?: string;
-  align?: "start" | "end" | "center";
+  /** "page": against the page margin instead of the trigger, for a panel too wide to hang from it. */
+  align?: "start" | "end" | "center" | "page";
   panelClassName?: string;
   triggerClassName?: string;
   /** Open below (header) or above (footer) the trigger. */
@@ -47,7 +48,7 @@ export function HeaderPopover({
   return (
     <div
       ref={ref}
-      className="relative"
+      className={align === "page" ? undefined : "relative"}
       onBlur={(e) => {
         if (open && e.relatedTarget && !ref.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
@@ -74,8 +75,8 @@ export function HeaderPopover({
         hidden={!open}
         className={cn(
           "absolute z-50 animate-pop-in bg-white text-ink shadow-pop",
-          side === "top" ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+10px)]",
-          align === "end" ? "end-0" : align === "center" ? "left-1/2 -translate-x-1/2" : "start-0",
+          align === "page" ? "top-[calc(100%-8px)]" : side === "top" ? "bottom-[calc(100%+10px)]" : "top-[calc(100%+10px)]",
+          align === "page" ? "end-8 xl:end-12" : align === "end" ? "end-0" : align === "center" ? "left-1/2 -translate-x-1/2" : "start-0",
           panelClassName,
         )}
       >

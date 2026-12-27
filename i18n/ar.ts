@@ -16,7 +16,7 @@ export const ar: Dictionary = {
     activities: "الأنشطة",
     transfers: "النقل",
     contact: "اتصل بنا",
-    allExcursions: "كل الرحلات",
+    allExcursions: "كل الرحلات ({n})",
     allActivities: "كل الأنشطة",
     privacy: "الخصوصية",
     terms: "الشروط",

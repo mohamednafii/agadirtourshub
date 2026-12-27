@@ -191,7 +191,7 @@ function OptionList({
                       <Image src={o.image.src} alt="" fill sizes="112px" className="object-cover" style={{ objectPosition: o.image.focus }} />
                     </span>
                   )}
-                  <span className={cn("min-w-0 flex-1 truncate text-[17px] text-ink", isSelected ? "font-semibold" : "font-medium")}>{o.label}</span>
+                  <span className={cn("line-clamp-2 min-w-0 flex-1 text-[17px] leading-snug text-ink", isSelected ? "font-semibold" : "font-medium")}>{o.label}</span>
                   {(o.detail || isDisabled) && (
                     <span className="max-w-[45%] shrink-0 truncate text-sm text-ink-muted">{isDisabled ? disabledReason : o.detail}</span>
                   )}

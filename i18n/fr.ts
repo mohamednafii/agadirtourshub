@@ -16,7 +16,7 @@ export const fr: Dictionary = {
     activities: "Activités",
     transfers: "Transferts",
     contact: "Contact",
-    allExcursions: "Toutes les excursions",
+    allExcursions: "Les {n} excursions",
     allActivities: "Toutes les activités",
     privacy: "Confidentialité",
     terms: "Conditions",

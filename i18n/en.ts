@@ -23,7 +23,7 @@ export const en = {
     activities: "Activities",
     transfers: "Transfers",
     contact: "Contact",
-    allExcursions: "All day trips",
+    allExcursions: "All {n} day trips",
     allActivities: "All activities",
     privacy: "Privacy",
     terms: "Terms",

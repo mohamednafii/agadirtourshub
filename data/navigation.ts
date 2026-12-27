@@ -1,5 +1,6 @@
 import type { ClientDictionary } from "@/i18n/types";
 import { experienceHref, type Catalog } from "@/lib/catalog";
+import { fill } from "@/lib/i18n";
 import type { Experience, ImageAsset } from "@/types/catalog";
 
 export interface NavLinkItem {
@@ -23,7 +24,7 @@ const item = (e: Experience): NavLinkItem => ({ id: e.id, label: e.title, image:
 /** Menus built from the catalogue, so admin edits show in the navigation. */
 export function buildMainMenus({ excursions, activities }: Catalog, nav: ClientDictionary["nav"]): NavMenu[] {
   return [
-    { id: "excursions", label: nav.excursions, all: { label: nav.allExcursions, href: "/excursions" }, items: excursions.map(item) },
+    { id: "excursions", label: nav.excursions, all: { label: fill(nav.allExcursions, { n: excursions.length }), href: "/excursions" }, items: excursions.map(item) },
     { id: "activities", label: nav.activities, all: { label: nav.allActivities, href: "/activities" }, items: activities.map(item) },
   ];
 }
