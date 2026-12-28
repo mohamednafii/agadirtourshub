@@ -21,7 +21,7 @@ const legal = [
 
 export async function Footer() {
   const { t, href } = await getI18n();
-  const { social, name, contact } = siteConfig;
+  const { social, name, contact, madeBy } = siteConfig;
   const socials = (Object.keys(SOCIAL_LABELS) as (keyof typeof SOCIAL_LABELS)[]).filter((k) => social[k]);
   const link = "underline-offset-[6px] hover:underline";
 
@@ -53,6 +53,12 @@ export async function Footer() {
             </Link>
           ) : null;
         })}
+        <p>
+          {t.nav.websiteBy}{" "}
+          <a href={madeBy.url} target="_blank" rel="noopener" className={`font-medium text-ink ${link}`}>
+            <bdi>{madeBy.name}</bdi>
+          </a>
+        </p>
         <div className="flex items-center gap-x-5 max-md:w-full md:ms-auto">
           <LanguageLinks className={link} />
           <div className="-me-3.5 max-md:hidden">

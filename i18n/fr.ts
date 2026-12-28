@@ -22,6 +22,7 @@ export const fr: Dictionary = {
     terms: "Conditions",
     cancellation: "Conditions d’annulation",
     credits: "Crédits photo",
+    websiteBy: "Site réalisé par",
     language: "Langue",
     currency: "Devise",
     currencyNote: "Paiement en MAD. Les autres devises sont des estimations.",

@@ -54,6 +54,9 @@ export const siteConfig = {
   /** Official Google Business profile (reviews link). TODO(business). */
   googleBusinessUrl: (process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL ?? "").trim(),
 
+  /** The agency that built the website, linked at the bottom of every page. */
+  madeBy: { name: "nextsolutions agency", url: "https://nextsolutionsagency.com" },
+
   /** Feature flags for platform capabilities that ship with the backend. */
   features: {
     /** Native online booking & checkout (backend phase). */

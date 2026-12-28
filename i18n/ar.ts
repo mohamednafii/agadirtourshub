@@ -22,6 +22,7 @@ export const ar: Dictionary = {
     terms: "الشروط",
     cancellation: "سياسة الإلغاء",
     credits: "مصادر الصور",
+    websiteBy: "تصميم وتطوير الموقع:",
     language: "اللغة",
     currency: "العملة",
     currencyNote: "الدفع بالدرهم المغربي. المبالغ بالعملات الأخرى تقديرية.",

@@ -29,6 +29,7 @@ export const en = {
     terms: "Terms",
     cancellation: "Cancellation policy",
     credits: "Photo credits",
+    websiteBy: "Website by",
     language: "Language",
     currency: "Currency",
     currencyNote: "Charged in MAD. Other currencies are estimates.",
