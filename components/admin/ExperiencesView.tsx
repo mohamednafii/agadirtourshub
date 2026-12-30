@@ -4,8 +4,11 @@ import { AlertTriangle, Camera, Eye, EyeOff, Pencil, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/cn";
+import { fill } from "@/lib/i18n";
 import { adminFetch, type ExperienceListItem } from "./api";
-import { Badge, BASIS_LABEL, Button, Card, Empty, ErrorNote, formatMoney, PageHeader, PUBLISH_STATUS, Spinner, Toast } from "./ui";
+import { useAdminI18n } from "./i18n";
+import { Button, buttonClass, Card, Empty, ErrorNote, PageHeader, Spinner, StatusBadge, Toast } from "./ui";
 
 function Thumb({ src, alt, focus }: { src: string | null; alt: string; focus: string | null }) {
   if (!src)
@@ -28,13 +31,14 @@ function Thumb({ src, alt, focus }: { src: string | null; alt: string; focus: st
 }
 
 export function ExperiencesView() {
+  const { t, count, formatMoney } = useAdminI18n();
   const [items, setItems] = useState<ExperienceListItem[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    adminFetch<ExperienceListItem[]>("/experiences").then(setItems, (e: Error) => setError(e.message));
+    adminFetch<ExperienceListItem[]>("/experiences").then(setItems, setError);
   }, []);
 
   const toggle = async (e: ExperienceListItem) => {
@@ -43,79 +47,79 @@ export function ExperiencesView() {
     try {
       await adminFetch(`/experiences/${e.id}/status`, { method: "PATCH", json: { status } });
       setItems((list) => list?.map((x) => (x.id === e.id ? { ...x, status } : x)) ?? null);
-      setToast(status === "published" ? `« ${e.title} » est en ligne` : `« ${e.title} » est masqué du site`);
+      setToast(fill(status === "published" ? t.experiences.isOnline : t.experiences.isHidden, { title: e.title }));
     } catch (err) {
-      setError((err as Error).message);
+      setError(err);
     } finally {
       setBusy(null);
     }
   };
 
-  if (error && !items) return <ErrorNote>{error}</ErrorNote>;
+  if (error && !items) return <ErrorNote error={error} />;
   if (!items) return <Spinner />;
 
   const groups = [
-    { type: "excursion" as const, title: "Excursions", items: items.filter((e) => e.type === "excursion") },
-    { type: "activity" as const, title: "Activités", items: items.filter((e) => e.type === "activity") },
+    { type: "excursion" as const, title: t.experiences.excursions, items: items.filter((e) => e.type === "excursion") },
+    { type: "activity" as const, title: t.experiences.activities, items: items.filter((e) => e.type === "activity") },
   ];
 
   return (
     <>
       <PageHeader
-        title="Excursions & activités"
-        description="Modifiez les textes, les prix et les photos. Les changements apparaissent sur le site après l’enregistrement."
+        title={t.nav.experiences}
+        description={t.experiences.description}
         actions={
           <>
-            <Link href="/admin/experiences/edit?new=activity" className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold hover:bg-sand-100">
-              <Plus className="size-4" aria-hidden /> Activité
+            <Link href="/admin/experiences/edit?new=activity" className={cn(buttonClass(), "max-sm:flex-1")}>
+              <Plus className="size-4" aria-hidden /> {t.experiences.newActivity}
             </Link>
-            <Link href="/admin/experiences/edit?new=excursion" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-ocean-700 px-4 text-sm font-semibold text-white hover:bg-ocean-800">
-              <Plus className="size-4" aria-hidden /> Excursion
+            <Link href="/admin/experiences/edit?new=excursion" className={cn(buttonClass("primary"), "max-sm:flex-1")}>
+              <Plus className="size-4" aria-hidden /> {t.experiences.newExcursion}
             </Link>
           </>
         }
       />
-      {error && <ErrorNote>{error}</ErrorNote>}
+      {Boolean(error) && <ErrorNote error={error} />}
 
       <div className="space-y-6">
         {groups.map((g) => (
           <Card key={g.type} title={`${g.title} (${g.items.length})`}>
             {g.items.length === 0 ? (
-              <Empty>Aucune pour le moment.</Empty>
+              <Empty>{t.experiences.none}</Empty>
             ) : (
               <ul className="divide-y divide-line">
                 {g.items.map((e) => {
                   const warnings = [
-                    e.missing_photos > 0 && `${e.missing_photos} photo${e.missing_photos > 1 ? "s" : ""} à ajouter`,
-                    e.price_amount !== null && !e.price_confirmed && "prix à confirmer",
-                    !e.content_confirmed && "textes à vérifier",
+                    e.missing_photos > 0 && count(t.experiences.missingPhotos, e.missing_photos),
+                    e.price_amount !== null && !e.price_confirmed && t.experiences.priceToConfirm,
+                    !e.content_confirmed && t.experiences.textsToCheck,
                   ].filter(Boolean) as string[];
                   return (
-                    <li key={e.id} className="flex flex-wrap items-center gap-4 px-5 py-4 sm:flex-nowrap">
+                    <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:flex-nowrap sm:px-5">
                       <Thumb src={e.cover_path} alt={e.title} focus={e.cover_focus} />
                       <div className="min-w-0 flex-1 basis-40 sm:basis-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <Link href={`/admin/experiences/edit?id=${e.id}`} className="font-semibold hover:text-ocean-700 hover:underline">
                             {e.title}
                           </Link>
-                          <Badge className={PUBLISH_STATUS[e.status].cls}>{PUBLISH_STATUS[e.status].label}</Badge>
+                          <StatusBadge kind="publish" status={e.status} />
                         </div>
                         <p className="text-sm text-ink-muted">
-                          {e.location} · {e.price_amount === null ? "Prix sur demande" : `${formatMoney(e.price_amount, e.price_currency)} ${e.price_basis ? BASIS_LABEL[e.price_basis] : ""}`}
+                          {e.location} · {e.price_amount === null ? t.common.onRequest : `${formatMoney(e.price_amount, e.price_currency)} ${e.price_basis ? t.basis[e.price_basis] : ""}`}
                         </p>
                         {warnings.length > 0 && (
                           <p className="mt-0.5 flex items-center gap-1 text-xs text-sun-700">
-                            <AlertTriangle className="size-3.5" aria-hidden /> {warnings.join(" · ")}
+                            <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> {warnings.join(" · ")}
                           </p>
                         )}
                       </div>
-                      <div className="flex shrink-0 gap-2">
-                        <Button size="sm" onClick={() => toggle(e)} loading={busy === e.id} title={e.status === "published" ? "Masquer du site" : "Mettre en ligne"}>
+                      <div className="flex shrink-0 gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-2">
+                        <Button size="sm" onClick={() => toggle(e)} loading={busy === e.id} title={e.status === "published" ? t.experiences.hideTitle : t.experiences.publishTitle}>
                           {e.status === "published" ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-                          {e.status === "published" ? "Masquer" : "Publier"}
+                          {e.status === "published" ? t.experiences.hide : t.experiences.publish}
                         </Button>
-                        <Link href={`/admin/experiences/edit?id=${e.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-ocean-700 px-3 text-[13px] font-semibold text-white hover:bg-ocean-800">
-                          <Pencil className="size-3.5" aria-hidden /> Modifier
+                        <Link href={`/admin/experiences/edit?id=${e.id}`} className={buttonClass("primary", "sm")}>
+                          <Pencil className="size-3.5" aria-hidden /> {t.common.edit}
                         </Link>
                       </div>
                     </li>

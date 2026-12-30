@@ -64,7 +64,8 @@ assets-src/          original artwork (logo, asset pack). Edit these, never the 
 
 English has no prefix (`/contact`); the others do (`/fr/contact`, `/es/contact`,
 `/ar/contact`). Arabic reads from right to left: use the logical classes (`ms-`,
-`pe-`, `start-`, `text-start`), never `ml-` or `left-`. The admin is in French.
+`pe-`, `start-`, `text-start`), never `ml-` or `left-`. The admin is in
+French and English, with its own texts in `i18n/admin/*.ts`.
 
 - **Interface texts:** `i18n/en.ts` and its three translations. A missing text is a
   TypeScript error. Read them with `getI18n()` on the server, `useI18n()` in the browser.

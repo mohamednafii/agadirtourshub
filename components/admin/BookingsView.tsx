@@ -1,34 +1,29 @@
 "use client";
 
-import { Download, Plus, RefreshCw, Search } from "lucide-react";
+import { Download, Plus, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
-import { adminFetch, type Booking, type BookingStatus, type Page } from "./api";
+import { fill } from "@/lib/i18n";
+import { adminFetch, type Booking, type Page } from "./api";
 import { BookingDrawer, NewBookingDrawer } from "./BookingDrawer";
-import { Badge, BOOKING_STATUS, Button, Card, Empty, ErrorNote, formatDate, formatDateTime, formatMoney, formatTime, Input, PageHeader, Pagination, Select, Spinner, Toast } from "./ui";
+import { useAdminI18n } from "./i18n";
+import { Button, buttonClass, Card, Empty, ErrorNote, formatTime, Input, PageHeader, Pagination, Select, Spinner, StatusBadge, Toast } from "./ui";
 
-const STATUS_TABS: { value: BookingStatus | ""; label: string }[] = [
-  { value: "", label: "Toutes" },
-  { value: "pending", label: "En attente" },
-  { value: "confirmed", label: "Confirmées" },
-  { value: "completed", label: "Terminées" },
-  { value: "rejected", label: "Refusées" },
-  { value: "cancelled", label: "Annulées" },
-];
-
-const SERVICE_LABEL = { excursion: "Excursion", activity: "Activité", transfer: "Transfert" } as const;
+const STATUS_TABS = ["all", "pending", "confirmed", "completed", "rejected", "cancelled"] as const;
 const FILTER_KEYS = ["status", "service_type", "q", "date_from", "date_to", "sort", "page"] as const;
 
 export function BookingsView() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const { lang, t, formatDate, formatDateTime, formatMoney } = useAdminI18n();
   const [result, setResult] = useState<{ key: string; page: Page<Booking> } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [nonce, setNonce] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [q, setQ] = useState(params.get("q") ?? "");
 
   const filterQuery = new URLSearchParams();
@@ -58,7 +53,7 @@ export function BookingsView() {
         setResult({ key: requestKey, page });
         setError(null);
       },
-      (e: Error) => live && setError(e.message),
+      (e: unknown) => live && setError(e),
     );
     return () => {
       live = false;
@@ -75,89 +70,109 @@ export function BookingsView() {
   };
 
   const status = params.get("status") ?? "";
+  // Phones show the search only; the other filters open on request.
+  const activeFilters = ["service_type", "date_from", "date_to", "sort"].filter((k) => params.get(k)).length;
+  const extraFilter = filtersOpen ? undefined : "max-sm:hidden";
+  const exportQuery = new URLSearchParams([...filterQuery].filter(([k]) => k !== "page" && k !== "sort"));
+  exportQuery.set("lang", lang);
 
   return (
     <>
       <PageHeader
-        title="Réservations"
-        description="Demandes envoyées depuis le site et réservations ajoutées à la main."
+        title={t.nav.bookings}
+        description={t.bookings.description}
         actions={
           <>
-            <Button onClick={load} aria-label="Actualiser">
+            <Button onClick={load} aria-label={t.bookings.refresh} title={t.bookings.refresh} className="max-sm:order-2 max-sm:w-11 max-sm:px-0">
               <RefreshCw className={cn("size-4", loading && "animate-spin")} aria-hidden />
             </Button>
             <a
-              href={`/api/admin/bookings/export.csv?${new URLSearchParams([...filterQuery].filter(([k]) => k !== "page" && k !== "sort")).toString()}`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold hover:bg-sand-100"
+              href={`/api/admin/bookings/export.csv?${exportQuery}`}
+              aria-label={t.bookings.export}
+              title={t.bookings.export}
+              className={cn(buttonClass(), "max-sm:order-3 max-sm:w-11 max-sm:px-0")}
             >
-              <Download className="size-4" aria-hidden /> Export Excel
+              <Download className="size-4" aria-hidden /> <span className="max-sm:hidden">{t.bookings.export}</span>
             </a>
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="size-4" aria-hidden /> Nouvelle réservation
+            <Button variant="primary" onClick={() => setCreating(true)} className="max-sm:order-1 max-sm:flex-1">
+              <Plus className="size-4" aria-hidden /> {t.bookings.new}
             </Button>
           </>
         }
       />
 
       <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1 scrollbar-none">
-        {STATUS_TABS.map((t) => (
+        {STATUS_TABS.map((tab) => (
           <button
-            key={t.value}
-            onClick={() => setParams({ status: t.value || null })}
+            key={tab}
+            onClick={() => setParams({ status: tab === "all" ? null : tab })}
             className={cn(
-              "h-9 shrink-0 rounded-lg px-3.5 text-sm font-semibold transition-colors",
-              status === t.value ? "bg-ocean-700 text-white" : "text-ink-muted hover:bg-sand-100 hover:text-ink",
+              "h-10 shrink-0 rounded-lg sm:h-9 px-3.5 text-sm font-semibold transition-colors",
+              status === (tab === "all" ? "" : tab) ? "bg-ocean-700 text-white" : "text-ink-muted hover:bg-sand-100 hover:text-ink",
             )}
           >
-            {t.label}
+            {t.bookings.tabs[tab]}
           </button>
         ))}
       </div>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_160px_150px_150px_170px]">
+      <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr] xl:grid-cols-[1fr_170px_150px_150px_190px]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setParams({ q: q.trim() || null });
           }}
-          className="relative"
+          className="relative col-span-2 max-sm:pr-[3.25rem] lg:col-span-4 xl:col-span-1"
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => setParams({ q: q.trim() || null })} placeholder="Nom, email, téléphone, référence…" className="pl-9" aria-label="Rechercher" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => setParams({ q: q.trim() || null })} placeholder={t.bookings.searchHint} type="search" enterKeyHint="search" className="pl-9" aria-label={t.common.search} />
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+            aria-label={t.bookings.filters}
+            className={cn("absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-lg border sm:hidden", filtersOpen || activeFilters ? "border-ocean-700 bg-ocean-700 text-white" : "border-line-strong bg-white")}
+          >
+            <SlidersHorizontal className="size-[18px]" aria-hidden />
+          </button>
         </form>
-        <Select value={params.get("service_type") ?? ""} onChange={(e) => setParams({ service_type: e.target.value || null })} aria-label="Type">
-          <option value="">Tous les types</option>
-          <option value="excursion">Excursions</option>
-          <option value="activity">Activités</option>
-          <option value="transfer">Transferts</option>
+        <Select value={params.get("service_type") ?? ""} onChange={(e) => setParams({ service_type: e.target.value || null })} aria-label={t.bookings.type} className={cn("max-sm:order-1", extraFilter)}>
+          <option value="">{t.bookings.allTypes}</option>
+          <option value="excursion">{t.bookings.types.excursion}</option>
+          <option value="activity">{t.bookings.types.activity}</option>
+          <option value="transfer">{t.bookings.types.transfer}</option>
         </Select>
-        <Input type="date" value={params.get("date_from") ?? ""} onChange={(e) => setParams({ date_from: e.target.value || null })} aria-label="Du" title="Date de sortie : du" />
-        <Input type="date" value={params.get("date_to") ?? ""} onChange={(e) => setParams({ date_to: e.target.value || null })} aria-label="Au" title="Date de sortie : au" />
-        <Select value={params.get("sort") ?? "created"} onChange={(e) => setParams({ sort: e.target.value === "created" ? null : e.target.value })} aria-label="Trier">
-          <option value="created">Plus récentes d’abord</option>
-          <option value="service_date">Par date de sortie</option>
+        {(["from", "to"] as const).map((side) => (
+          <label key={side} className={cn("relative block max-sm:order-2", extraFilter)}>
+            <span className="mb-1 block text-xs font-semibold text-ink-muted sm:sr-only">{t.bookings[side]}</span>
+            <Input type="date" value={params.get(`date_${side}`) ?? ""} onChange={(e) => setParams({ [`date_${side}`]: e.target.value || null })} title={t.bookings[side]} />
+          </label>
+        ))}
+        <Select value={params.get("sort") ?? "created"} onChange={(e) => setParams({ sort: e.target.value === "created" ? null : e.target.value })} aria-label={t.bookings.sort} className={cn("max-sm:order-1", extraFilter)}>
+          <option value="created">{t.bookings.newest}</option>
+          <option value="service_date">{t.bookings.byDate}</option>
         </Select>
       </div>
 
-      {error && <ErrorNote>{error}</ErrorNote>}
+      {Boolean(error) && <ErrorNote error={error} />}
       <Card>
         {!data ? (
           <Spinner />
         ) : data.items.length === 0 ? (
-          <Empty>Aucune réservation ne correspond à ces filtres.</Empty>
+          <Empty>{t.bookings.empty}</Empty>
         ) : (
           <>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto xl:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-line text-xs uppercase tracking-wide text-ink-muted">
                   <tr>
-                    <th className="px-5 py-3 font-semibold">Référence</th>
-                    <th className="px-3 py-3 font-semibold">Service</th>
-                    <th className="px-3 py-3 font-semibold">Date</th>
-                    <th className="px-3 py-3 font-semibold">Client</th>
-                    <th className="px-3 py-3 font-semibold">Pers.</th>
-                    <th className="px-3 py-3 font-semibold">Prix</th>
-                    <th className="px-5 py-3 font-semibold">Statut</th>
+                    <th className="px-5 py-3 font-semibold">{t.bookings.columns.reference}</th>
+                    <th className="px-3 py-3 font-semibold">{t.bookings.columns.service}</th>
+                    <th className="px-3 py-3 font-semibold">{t.bookings.columns.date}</th>
+                    <th className="px-3 py-3 font-semibold">{t.bookings.columns.customer}</th>
+                    <th className="px-3 py-3 font-semibold">{t.bookings.columns.people}</th>
+                    <th className="px-3 py-3 font-semibold">{t.bookings.columns.price}</th>
+                    <th className="px-5 py-3 font-semibold">{t.bookings.columns.status}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -167,42 +182,47 @@ export function BookingsView() {
                         <button className="font-mono text-[13px] font-semibold text-ocean-700 hover:underline" onClick={(e) => { e.stopPropagation(); setParams({ id: String(b.id) }, false); }}>
                           {b.reference}
                         </button>
-                        <p className="text-xs text-ink-muted">reçue {formatDateTime(b.created_at)}</p>
+                        <p className="text-xs text-ink-muted">{fill(t.bookings.received, { date: formatDateTime(b.created_at) })}</p>
                       </td>
-                      <td className="max-w-[260px] px-3 py-3">
+                      <td className="max-w-[200px] px-3 py-3 min-[1400px]:max-w-[300px]">
                         <p className="truncate font-medium">{b.service_title}</p>
-                        <p className="text-xs text-ink-muted">{SERVICE_LABEL[b.service_type]}</p>
+                        <p className="text-xs text-ink-muted">{t.service[b.service_type]}</p>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3">
                         {formatDate(b.service_date)}
-                        {b.service_time && <span className="text-ink-muted"> · {formatTime(b.service_time)}</span>}
+                        {b.service_time && <p className="text-xs text-ink-muted">{formatTime(b.service_time)}</p>}
                       </td>
-                      <td className="max-w-[200px] px-3 py-3">
+                      <td className="max-w-[160px] px-3 py-3 min-[1400px]:max-w-[220px]">
                         <p className="truncate font-medium">{b.customer_name}</p>
                         <p className="truncate text-xs text-ink-muted">{b.customer_phone}</p>
                       </td>
                       <td className="px-3 py-3">{b.adults + b.children}</td>
                       <td className="whitespace-nowrap px-3 py-3">{formatMoney(b.quoted_amount, b.currency)}</td>
                       <td className="px-5 py-3">
-                        <Badge className={BOOKING_STATUS[b.status].cls}>{BOOKING_STATUS[b.status].label}</Badge>
+                        <StatusBadge kind="booking" status={b.status} />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <ul className="divide-y divide-line md:hidden">
+            <ul className="divide-y divide-line xl:hidden">
               {data.items.map((b) => (
                 <li key={b.id}>
-                  <button onClick={() => setParams({ id: String(b.id) }, false)} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-sand-50">
+                  <button onClick={() => setParams({ id: String(b.id) }, false)} className="flex w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-sand-50 active:bg-sand-100">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{b.service_title}</p>
-                      <p className="text-sm text-ink-muted">
-                        {formatDate(b.service_date)} · {b.customer_name} · {b.adults + b.children} pers.
+                      <p className="line-clamp-2 font-semibold">{b.service_title}</p>
+                      <p className="mt-0.5 text-sm">
+                        {formatDate(b.service_date)}
+                        {b.service_time && <> · {formatTime(b.service_time)}</>}
+                        {b.quoted_amount !== null && <span className="whitespace-nowrap"> · {formatMoney(b.quoted_amount, b.currency)}</span>}
                       </p>
-                      <p className="font-mono text-xs text-ink-subtle">{b.reference}</p>
+                      <p className="truncate text-sm text-ink-muted">
+                        {b.customer_name} · {fill(t.common.people, { n: b.adults + b.children })}
+                        <span className="max-sm:hidden"> · {b.reference}</span>
+                      </p>
                     </div>
-                    <Badge className={BOOKING_STATUS[b.status].cls}>{BOOKING_STATUS[b.status].label}</Badge>
+                    <StatusBadge kind="booking" status={b.status} />
                   </button>
                 </li>
               ))}
@@ -212,8 +232,8 @@ export function BookingsView() {
         )}
       </Card>
 
-      <BookingDrawer key={openId ?? "closed"} bookingId={openId ? Number(openId) : null} onClose={() => setParams({ id: null }, false)} onSaved={onSaved} onDeleted={() => { setToast("Réservation supprimée"); setParams({ id: null }, false); load(); }} />
-      <NewBookingDrawer open={creating} onClose={() => setCreating(false)} onCreated={(b) => { setCreating(false); setToast(`Réservation ${b.reference} ajoutée`); load(); }} />
+      <BookingDrawer key={openId ?? "closed"} bookingId={openId ? Number(openId) : null} onClose={() => setParams({ id: null }, false)} onSaved={onSaved} onDeleted={() => { setToast(t.bookings.deleted); setParams({ id: null }, false); load(); }} />
+      <NewBookingDrawer open={creating} onClose={() => setCreating(false)} onCreated={(b) => { setCreating(false); setToast(fill(t.bookings.added, { reference: b.reference })); load(); }} />
       <Toast message={toast} onDone={() => setToast(null)} />
     </>
   );

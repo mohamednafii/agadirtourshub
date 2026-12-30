@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { AdminHtmlLang } from "@/components/admin/i18n";
 import { siteConfig } from "@/config/site";
 import "../globals.css";
 
@@ -15,11 +16,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#06243d" };
 
-/** Root layout of the admin, in French. The website has its own (app/(site), app/[lang]). */
+/** Root layout of the admin, in French or English (components/admin/i18n.tsx). The website has its own (app/(site), app/[lang]). */
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <AdminHtmlLang />
+        {children}
+      </body>
     </html>
   );
 }
