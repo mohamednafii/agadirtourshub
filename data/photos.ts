@@ -236,14 +236,15 @@ export function transferPhoto(toLocationId: string): ImageAsset {
 }
 
 /** Photos that shipped with the code; anything else was uploaded by the business. */
-const isBuiltIn = (image: ImageAsset | null) => !image || image.src.startsWith("/images/");
+export const isBuiltInPath = (path: string | null) => !path || path.startsWith("/images/");
+const isBuiltIn = (image: ImageAsset | null) => isBuiltInPath(image?.src ?? null);
 
 function withPhotos(e: Experience): Experience {
   const set = EXPERIENCE_PHOTOS[e.id];
   if (!set) return e;
   const image = isBuiltIn(e.image) ? set.cover : e.image;
   if (!e.details) return { ...e, image };
-  const uploaded = e.details.gallery.filter((s) => s.image);
+  const uploaded = e.details.gallery.filter((s) => !isBuiltIn(s.image));
   const extra: PhotoSlot[] = uploaded.length ? [] : (set.gallery ?? []).map((p) => ({ hint: p.alt, image: p }));
   const itinerary = e.details.itinerary.map((s) => {
     const stop = set.stops?.[s.title];

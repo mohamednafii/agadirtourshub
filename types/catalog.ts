@@ -179,6 +179,8 @@ export interface Experience {
   highlight?: string;
   /** Day of the last admin edit, for the sitemap. */
   updatedAt?: string;
+  /** Photos uploaded for an experience whose page text is not written yet; they join its built-in page (data/activity-pages.ts). */
+  gallery?: PhotoSlot[];
   /** Present when the experience has its own detail page. */
   details?: ExperienceDetails;
 }

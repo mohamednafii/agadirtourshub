@@ -102,6 +102,12 @@ export interface Photo {
   position: number;
 }
 
+export interface SitePhoto {
+  src: string;
+  alt: string;
+  focus: string | null;
+}
+
 export interface ItineraryStop {
   title: string;
   description?: string | null;
@@ -150,6 +156,9 @@ export interface Experience extends Omit<ExperienceFields, "overview" | "highlig
   created_at: string;
   updated_at: string;
   photos: Photo[];
+  /** Built-in photos the website shows until the business uploads its own. */
+  site_cover: SitePhoto | null;
+  site_gallery: SitePhoto[];
 }
 
 export interface ExperienceListItem {
@@ -167,9 +176,10 @@ export interface ExperienceListItem {
   content_confirmed: boolean;
   sort_order: number;
   updated_at: string;
+  /** The main photo on the website: uploaded, or the built-in one. */
   cover_path: string | null;
-  photo_count: number;
-  empty_slots: number;
+  cover_focus: string | null;
+  missing_photos: number;
 }
 
 export interface TransferRoute {

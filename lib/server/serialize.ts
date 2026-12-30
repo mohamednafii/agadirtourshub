@@ -1,4 +1,6 @@
-import type { Experience as PublicExperience, Transfer as PublicTransfer } from "@/types/catalog";
+import { withPages } from "@/data/activity-pages";
+import { isBuiltInPath, withEditorialPhotos } from "@/data/photos";
+import type { Experience as PublicExperience, ImageAsset, Transfer as PublicTransfer } from "@/types/catalog";
 import { isoDateTime, jsonColumn } from "./db";
 
 /**
@@ -163,7 +165,20 @@ export function hasPage(e: ExperienceRow): boolean {
   return jsonColumn(e.overview) !== null;
 }
 
+/**
+ * The photos visitors see: the ones uploaded by the business, completed by the
+ * ones that ship with the code. Same steps as the website, so both always agree.
+ */
+function photosOnSite(e: ExperienceRow, photos: PhotoRow[]) {
+  const one = { excursions: [experienceToPublic(e, photos)], activities: [], transfers: [] };
+  const [shown] = withEditorialPhotos(withPages(one)).excursions;
+  return { cover: shown.image, gallery: shown.details?.gallery ?? [] };
+}
+
+const builtInOut = ({ src, alt, focus }: ImageAsset) => ({ src, alt, focus: focus ?? null });
+
 export function experienceOut(e: ExperienceRow, photos: PhotoRow[]) {
+  const site = photosOnSite(e, photos);
   return {
     id: e.id,
     code: e.code,
@@ -192,11 +207,14 @@ export function experienceOut(e: ExperienceRow, photos: PhotoRow[]) {
     created_at: isoDateTime(e.created_at),
     updated_at: isoDateTime(e.updated_at),
     photos: sortPhotos(photos).map(photoOut),
+    // Shown on the website until the business uploads its own.
+    site_cover: site.cover && isBuiltInPath(site.cover.src) ? builtInOut(site.cover) : null,
+    site_gallery: site.gallery.flatMap((s) => (s.image && isBuiltInPath(s.image.src) ? [builtInOut(s.image)] : [])),
   };
 }
 
 export function experienceListItem(e: ExperienceRow, photos: PhotoRow[]) {
-  const cover = photos.find((p) => p.is_cover);
+  const site = photosOnSite(e, photos);
   return {
     id: e.id,
     code: e.code,
@@ -212,9 +230,9 @@ export function experienceListItem(e: ExperienceRow, photos: PhotoRow[]) {
     content_confirmed: e.content_confirmed,
     sort_order: e.sort_order,
     updated_at: isoDateTime(e.updated_at),
-    cover_path: cover?.file_path ?? null,
-    photo_count: photos.filter((p) => p.file_path).length,
-    empty_slots: photos.filter((p) => !p.file_path).length,
+    cover_path: site.cover?.src ?? null,
+    cover_focus: site.cover?.focus ?? null,
+    missing_photos: (site.cover ? 0 : 1) + site.gallery.filter((s) => !s.image).length,
   };
 }
 
@@ -337,6 +355,8 @@ export function experienceToPublic(e: ExperienceRow, photos: PhotoRow[]): Public
     if (e.schedule) details.schedule = e.schedule;
     if (l.good_to_know?.length) details.goodToKnow = l.good_to_know;
     out.details = details;
+  } else if (gallery.some((p) => p.file_path)) {
+    out.gallery = gallery.map((p) => ({ hint: p.hint ?? "", image: image(p, p.hint || e.title) }));
   }
   return out as unknown as PublicExperience;
 }

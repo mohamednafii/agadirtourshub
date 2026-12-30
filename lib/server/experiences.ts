@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import type { PoolConnection } from "mysql2/promise";
+import { isBuiltInPath } from "@/data/photos";
 import type { TripCatalog } from "@/lib/catalog";
 import { execute, isDuplicateKey, query, queryOne } from "./db";
 import { HttpError } from "./http";
@@ -97,12 +98,16 @@ export function experienceColumns(body: ExperienceInput): Record<string, unknown
 
 export const MAX_PHOTOS = 12;
 
-/** Makes this photo the cover; the previous cover moves to the end of the gallery. */
+/** Makes this photo the cover; the previous cover moves to the end of the gallery, unless it shipped with the code. */
 export async function makeCover(experienceId: number, photoId: number): Promise<void> {
   const photos = (await photosFor([experienceId])).get(experienceId) ?? [];
   let next = Math.max(0, ...photos.map((p) => p.position)) + 1;
   for (const p of photos) {
     if (p.is_cover && p.id !== photoId) {
+      if (p.file_path && isBuiltInPath(p.file_path)) {
+        await execute("DELETE FROM experience_photos WHERE id = ?", [p.id]);
+        continue;
+      }
       await execute("UPDATE experience_photos SET is_cover = 0, position = ? WHERE id = ?", [next++, p.id]);
     }
   }

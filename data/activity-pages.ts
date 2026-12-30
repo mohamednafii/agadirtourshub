@@ -75,7 +75,7 @@ export const ACTIVITY_PAGES: Record<string, ActivityPage> = {
 const page = (e: Experience): ExperienceDetails => ({
   ...(ACTIVITY_PAGES[e.id] ?? { overview: [e.summary], itinerary: [], included: [] }),
   highlights: [],
-  gallery: [],
+  gallery: e.gallery ?? [],
   confirmed: false,
 });
 

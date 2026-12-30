@@ -1,20 +1,30 @@
 "use client";
 
 import { AlertTriangle, Camera, Eye, EyeOff, Pencil, Plus } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { adminFetch, type ExperienceListItem } from "./api";
 import { Badge, BASIS_LABEL, Button, Card, Empty, ErrorNote, formatMoney, PageHeader, PUBLISH_STATUS, Spinner, Toast } from "./ui";
 
-function Thumb({ src, alt }: { src: string | null; alt: string }) {
+function Thumb({ src, alt, focus }: { src: string | null; alt: string; focus: string | null }) {
   if (!src)
     return (
       <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-sand-200 text-ink-subtle">
         <Camera className="size-5" aria-hidden />
       </span>
     );
-  // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail, any host
-  return <img src={src} alt={alt} className="size-16 shrink-0 rounded-lg object-cover" loading="lazy" />;
+  const style = { objectPosition: focus ?? undefined };
+  return (
+    <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-sand-200">
+      {src.startsWith("/images/") ? (
+        <Image src={src} alt={alt} fill sizes="96px" className="object-cover" style={style} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- uploaded photo, any host
+        <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" style={style} loading="lazy" />
+      )}
+    </span>
+  );
 }
 
 export function ExperiencesView() {
@@ -76,14 +86,14 @@ export function ExperiencesView() {
               <ul className="divide-y divide-line">
                 {g.items.map((e) => {
                   const warnings = [
-                    e.empty_slots > 0 && `${e.empty_slots} photo${e.empty_slots > 1 ? "s" : ""} à ajouter`,
+                    e.missing_photos > 0 && `${e.missing_photos} photo${e.missing_photos > 1 ? "s" : ""} à ajouter`,
                     e.price_amount !== null && !e.price_confirmed && "prix à confirmer",
                     !e.content_confirmed && "textes à vérifier",
                   ].filter(Boolean) as string[];
                   return (
                     <li key={e.id} className="flex flex-wrap items-center gap-4 px-5 py-4 sm:flex-nowrap">
-                      <Thumb src={e.cover_path} alt={e.title} />
-                      <div className="min-w-0 flex-1">
+                      <Thumb src={e.cover_path} alt={e.title} focus={e.cover_focus} />
+                      <div className="min-w-0 flex-1 basis-40 sm:basis-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <Link href={`/admin/experiences/edit?id=${e.id}`} className="font-semibold hover:text-ocean-700 hover:underline">
                             {e.title}

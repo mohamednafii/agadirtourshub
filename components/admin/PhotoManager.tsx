@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Camera, ImagePlus, Loader2, Star, Trash2, Upload, X } from "lucide-react";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { adminFetch, adminUpload, type Experience, type Photo } from "./api";
+import { adminFetch, adminUpload, type Experience, type Photo, type SitePhoto } from "./api";
 import { Button, Card, Input } from "./ui";
 
 const ACCEPT = "image/jpeg,image/png,image/webp";
@@ -11,8 +12,9 @@ const MAX_MB = 10;
 
 /**
  * Photos of one experience. The first one is the cover (cards + top of the
- * page); the others form the gallery. Empty slots show the placeholder on the
- * site with their "hint", until a photo is uploaded.
+ * page); the others form the gallery. The built-in photos that visitors see in
+ * the meantime are shown too, marked "Photo du site". An empty slot is a photo
+ * still to add, with a "hint" of what it should show.
  */
 export function PhotoManager({
   experience,
@@ -29,6 +31,9 @@ export function PhotoManager({
   const addInput = useRef<HTMLInputElement>(null);
   const cover = experience.photos.find((p) => p.is_cover) ?? null;
   const gallery = experience.photos.filter((p) => !p.is_cover).sort((a, b) => a.position - b.position || a.id - b.id);
+
+  const { site_cover: siteCover, site_gallery: siteGallery } = experience;
+  const own = experience.photos.filter((p) => p.file_path && !(p.is_cover && siteCover)).length;
 
   const reload = async () => onChange(await adminFetch<Experience>(`/experiences/${experience.id}`));
 
@@ -65,6 +70,47 @@ export function PhotoManager({
     return run("reorder", () => adminFetch(`/experiences/${experience.id}/photos/reorder`, { method: "POST", json: { photo_ids: ids } }), "Ordre enregistré");
   };
 
+  const coverBadge = (
+    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sun-500 px-2 py-0.5 text-[11px] font-bold text-ocean-950">
+      <Star className="size-3" aria-hidden /> Couverture
+    </span>
+  );
+  const spinner = (
+    <div className="absolute inset-0 flex items-center justify-center bg-white/70">
+      <Loader2 className="size-6 animate-spin text-ocean-700" aria-hidden />
+    </div>
+  );
+  const uploadButton = (label: string, slot: Photo | null) => (
+    <label className="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-ocean-700 px-3 text-[13px] font-semibold text-white hover:bg-ocean-800">
+      <Upload className="size-4" aria-hidden />
+      {label}
+      <input
+        type="file"
+        accept={ACCEPT}
+        className="sr-only"
+        disabled={Boolean(busy)}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) upload(f, slot);
+        }}
+      />
+    </label>
+  );
+
+  /** A built-in photo: only the cover can be replaced one for one. */
+  const siteTile = (p: SitePhoto, isCover: boolean) => (
+    <li key={`site-${isCover}-${p.src}`} className="self-start overflow-hidden rounded-xl border border-line bg-white">
+      <div className="relative aspect-[4/3] bg-sand-100">
+        <Image src={p.src} alt={p.alt} fill sizes="(max-width: 640px) 100vw, 400px" className="object-cover" style={{ objectPosition: p.focus ?? undefined }} />
+        {isCover && coverBadge}
+        <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-ink">Photo du site</span>
+        {isCover && busy === `upload-${cover?.id ?? "new"}` && spinner}
+      </div>
+      {isCover && <div className="p-3">{uploadButton("Remplacer", cover)}</div>}
+    </li>
+  );
+
   const tile = (p: Photo, index: number | null) => {
     const uploading = busy === `upload-${p.id}`;
     return (
@@ -80,33 +126,11 @@ export function PhotoManager({
               {p.hint && <span className="text-xs">« {p.hint} »</span>}
             </div>
           )}
-          {p.is_cover && (
-            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sun-500 px-2 py-0.5 text-[11px] font-bold text-ocean-950">
-              <Star className="size-3" aria-hidden /> Couverture
-            </span>
-          )}
-          {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-white/70">
-              <Loader2 className="size-6 animate-spin text-ocean-700" aria-hidden />
-            </div>
-          )}
+          {p.is_cover && coverBadge}
+          {uploading && spinner}
         </div>
         <div className="space-y-2 p-3">
-          <label className="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-ocean-700 px-3 text-[13px] font-semibold text-white hover:bg-ocean-800">
-            <Upload className="size-4" aria-hidden />
-            {p.file_path ? "Remplacer" : "Ajouter la photo"}
-            <input
-              type="file"
-              accept={ACCEPT}
-              className="sr-only"
-              disabled={Boolean(busy)}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) upload(f, p);
-              }}
-            />
-          </label>
+          {uploadButton(p.file_path ? "Remplacer" : "Ajouter", p)}
           <Input
             key={`alt-${p.id}-${p.alt_text}`}
             defaultValue={p.alt_text ?? ""}
@@ -172,7 +196,7 @@ export function PhotoManager({
 
   return (
     <Card
-      title={`Photos (${experience.photos.filter((p) => p.file_path).length}/${experience.photos.length})`}
+      title={`Photos (${own + (siteCover ? 1 : 0) + siteGallery.length})`}
       action={
         <>
           <Button size="sm" onClick={() => addInput.current?.click()} loading={busy === "upload-new"}>
@@ -195,9 +219,11 @@ export function PhotoManager({
       <div className="p-5">
         <p className="mb-4 text-sm text-ink-muted">
           JPG, PNG ou WebP, {MAX_MB} Mo max. Les photos sont recadrées et compressées automatiquement. Format paysage conseillé.
+          {(siteCover || siteGallery.length > 0) && " Les « photos du site » restent en ligne tant que vous n’ajoutez pas les vôtres."}
         </p>
         <ul className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3")}>
-          {cover && tile(cover, null)}
+          {siteCover ? siteTile(siteCover, true) : cover && tile(cover, null)}
+          {siteGallery.map((p) => siteTile(p, false))}
           {gallery.map((p, i) => tile(p, i))}
         </ul>
       </div>
