@@ -55,7 +55,7 @@ export const siteConfig = {
   googleBusinessUrl: (process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL ?? "").trim(),
 
   /** The agency that built the website, linked at the bottom of every page. */
-  madeBy: { name: "nextsolutions agency", url: "https://nextsolutionsagency.com" },
+  madeBy: { name: "WeBuiltNext", url: "https://webuiltnext.com" },
 
   /** Feature flags for platform capabilities that ship with the backend. */
   features: {
